@@ -262,7 +262,7 @@ class _AttendancePageState extends State<AttendancePage> {
                       tooltip: tr(context, 'Class Lists'),
                       onPressed: () =>
                           Navigator.push(context, ClassListsPage.route()),
-                      icon: const Icon(Icons.groups, color: _blue),
+                      icon: Icon(Icons.groups, color: AppColors.accent(context)),
                     ),
                     Expanded(
                       child: Text('Attendance Records',
@@ -276,12 +276,12 @@ class _AttendancePageState extends State<AttendancePage> {
                       tooltip: tr(context, 'Refresh'),
                       onPressed: _refreshing ? null : _refresh,
                       icon: _refreshing
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: _blue))
-                          : const Icon(Icons.refresh, color: _blue),
+                                  strokeWidth: 2, color: AppColors.accent(context)))
+                          : Icon(Icons.refresh, color: AppColors.accent(context)),
                     ),
                   ],
                 ),
@@ -466,8 +466,8 @@ class _RecordCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              _line(Icons.schedule, formatStamp(r.eventTime)),
-              if (r.site.isNotEmpty) _line(Icons.place, r.site),
+              _line(context, Icons.schedule, formatStamp(r.eventTime)),
+              if (r.site.isNotEmpty) _line(context, Icons.place, r.site),
               if (r.students.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Row(
@@ -487,10 +487,10 @@ class _RecordCard extends StatelessWidget {
     );
   }
 
-  Widget _line(IconData icon, String text) => Padding(
+  Widget _line(BuildContext context, IconData icon, String text) => Padding(
         padding: const EdgeInsets.only(top: 2),
         child: Row(children: [
-          Icon(icon, size: 16, color: _blue),
+          Icon(icon, size: 16, color: AppColors.accent(context)),
           const SizedBox(width: 8),
           Expanded(
             child: Text.verbatim(text,

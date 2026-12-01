@@ -44,6 +44,7 @@ Future<bool> _confirm(BuildContext context, String title) async {
 /// The icon line of an edit form: the current icon and a button to change it.
 class IconRow extends StatelessWidget {
   const IconRow({
+    super.key,
     required this.spec,
     required this.image,
     required this.fallback,
@@ -202,12 +203,13 @@ Future<void> editGuidelineEntry(BuildContext context,
     // a typed category that is new gets created now
     catId = existingCat(typedCat);
     if (typedCat.isNotEmpty && catId == null && context.mounted) {
-      catId = await context.read<GuidelineCategoriesCubit>().insertRow({
+      final catCubit = context.read<GuidelineCategoriesCubit>();
+      catId = await catCubit.insertRow({
         'name': typedCat,
         'name_fil': typedCatFil.isEmpty ? null : typedCatFil,
         'sort_order': cats.length + 1,
       });
-      await context.read<GuidelineCategoriesCubit>().load();
+      await catCubit.load();
     }
     var newIcon = icon;
     if (image != null) newIcon = await GuidelineIconStore.upload(image!);

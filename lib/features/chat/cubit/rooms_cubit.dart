@@ -21,6 +21,9 @@ class RoomCubit extends Cubit<RoomState> {
   /// List of new users of the app for the user to start talking to
   late final List<Profile> _newUsers;
 
+  /// ids of the teacher / admin accounts that may be chatted with
+  Set<String> _allowed = {};
+
   /// List of rooms
   List<Room> _rooms = [];
   StreamSubscription<List<Map<String, dynamic>>>? _rawRoomsSubscription;
@@ -37,12 +40,20 @@ class RoomCubit extends Cubit<RoomState> {
     late final List data;
 
     try {
-      data = await supabase
-          .from('profiles')
-          .select('*, profile_details(display_name, avatar_url)')
-          .not('id', 'eq', _myUserId)
-          .order('created_at')
-          .limit(12);
+      // only teacher and admin accounts: students never show up in chat
+      final ids = [
+        for (final r in await supabase.rpc('chat_people') as List)
+          '${r is Map ? r.values.first : r}'
+      ];
+      _allowed = ids.toSet();
+      data = ids.isEmpty
+          ? <dynamic>[]
+          : await supabase
+              .from('profiles')
+              .select('*, profile_details(display_name, avatar_url)')
+              .or('id.in.(${ids.join(',')})')
+              .order('created_at')
+              .limit(12);
     } catch (_) {
       emit(RoomsError('Error loading new users'));
       return; // `data` was never set
@@ -62,8 +73,14 @@ class RoomCubit extends Cubit<RoomState> {
 
       _rooms = participantMaps
           .map(Room.fromRoomParticipants)
-          .where((room) => room.otherUserId != _myUserId)
+          .where((room) =>
+              room.otherUserId != _myUserId &&
+              _allowed.contains(room.otherUserId))
           .toList();
+      if (_rooms.isEmpty) {
+        emit(RoomsEmpty(newUsers: _newUsers));
+        return;
+      }
       for (final room in _rooms) {
         _getNewestMessage(context: context, roomId: room.id);
         BlocProvider.of<ProfilesCubit>(context).getProfile(room.otherUserId);
@@ -119,6 +136,9 @@ class RoomCubit extends Cubit<RoomState> {
 
   /// Creates or returns an existing roomID of both participants
   Future<String> createRoom(String otherUserId) async {
+    if (!_allowed.contains(otherUserId)) {
+      throw 'Chat is only between teachers and admins.';
+    }
     final data = await supabase
         .rpc('create_new_room', params: {'other_user_id': otherUserId});
     emit(RoomsLoaded(rooms: _rooms, newUsers: _newUsers));

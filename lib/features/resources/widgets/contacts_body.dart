@@ -597,7 +597,7 @@ class ContactsBody extends StatelessWidget {
         await GuidelineIconStore.removeAll([oldIcon]);
       }
     } catch (e) {
-      _fail(context, e);
+      if (context.mounted) _fail(context, e);
     }
   }
 
@@ -613,7 +613,7 @@ class ContactsBody extends StatelessWidget {
     try {
       await catCubit.reorder(ids);
     } catch (e) {
-      _fail(context, e);
+      if (context.mounted) _fail(context, e);
     }
   }
 

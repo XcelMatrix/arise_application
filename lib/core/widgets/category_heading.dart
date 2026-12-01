@@ -37,7 +37,7 @@ class CategoryHeading extends StatelessWidget {
                       color: _blue,
                       fontFamily: 'Geist')),
             ),
-            if (trailing != null) trailing!,
+            ?trailing,
           ]),
           const SizedBox(height: 4),
           const Divider(color: _blue, thickness: 2, height: 2),

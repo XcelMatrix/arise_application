@@ -21,6 +21,7 @@ class ReportActions {
     try {
       await fn();
     } catch (e) {
+      if (!context.mounted) return;
       _toast(context, DrillCubit.describe(e));
     }
   }
@@ -113,6 +114,7 @@ class ReportActions {
         }
       }
     });
+    if (!context.mounted) return;
     _toast(context, 'Added $added student(s).');
   }
 
@@ -148,6 +150,7 @@ class ReportActions {
               'section': report.section,
               'students': [for (final st in report.students) st.name],
             }));
+    if (!context.mounted) return;
     _toast(context, Tr.t('Class list saved.'));
   }
 }

@@ -27,6 +27,10 @@ class AppColors {
   static Color text(BuildContext c) =>
       isDark(c) ? const Color(0xFFDCE9F0) : const Color(0xFF2C4C5E);
 
+  /// the dark cyan of the app; a lighter cyan in dark mode (same as cyan text)
+  static Color accent(BuildContext c) =>
+      isDark(c) ? const Color(0xFF8DBFD6) : const Color(0xFF3C6E87);
+
   /// the border every box has (cards, buttons, panels)
   static Color border(BuildContext c) =>
       isDark(c) ? const Color(0x998DBFD6) : const Color(0x733C6E87);

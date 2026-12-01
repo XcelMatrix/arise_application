@@ -287,4 +287,5 @@ const Map<String, String> filipinoUpdateWords = {
   'Delete this type? Its contacts are kept, under Other.': 'Burahin ang uring ito? Mananatili ang mga contact nito, sa ilalim ng Other.',
   'A type with that name already exists.': 'May uri na may ganyang pangalan na.',
   'History': 'Kasaysayan',
+  'Start Drill': 'Simulan ang Drill',
 };

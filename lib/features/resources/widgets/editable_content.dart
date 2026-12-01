@@ -8,8 +8,6 @@ import 'package:arise_application/translations/translated_text.dart';
 import 'package:arise_application/core/theme/app_colors.dart';
 import 'package:arise_application/features/resources/data/guideline_icons.dart';
 import 'package:arise_application/features/resources/data/guideline_text.dart';
-import 'package:arise_application/features/resources/data/offline_guides.dart';
-import 'package:arise_application/features/resources/pages/offline_guides_page.dart';
 import 'package:arise_application/features/resources/pages/guideline_detail_page.dart';
 import 'package:arise_application/features/resources/widgets/guideline_editor.dart';
 
@@ -112,17 +110,7 @@ class GuidelinesBody extends StatelessWidget {
                         ),
                       ]),
                     ),
-                  // never loaded (first run, no signal): the guides built into the
-                  // app are shown so something is always available
-                  if (rows.isEmpty && s.offline) ...[
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 10),
-                      child: Text(
-                          'These guides are saved in the app and work without internet.',
-                          style: TextStyle(color: Colors.grey, fontSize: 12)),
-                    ),
-                    for (final g in offlineGuides) _builtInCard(context, g),
-                  ] else if (rows.isEmpty && cats.isEmpty)
+                  if (rows.isEmpty && cats.isEmpty)
                     const Center(
                         child: Padding(
                       padding: EdgeInsets.all(24),
@@ -212,29 +200,6 @@ class GuidelinesBody extends StatelessWidget {
             ],
           )
           : null,
-    );
-  }
-
-  Widget _builtInCard(BuildContext context, OfflineGuide g) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: AppColors.card(context),
-        border: Border.all(color: AppColors.border(context), width: 1.2),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => GuideDetailPage(guide: g))),
-        leading: CircleAvatar(
-            backgroundColor: g.color, child: Icon(g.icon, color: Colors.white)),
-        title: Text.verbatim(g.title.text,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold, fontFamily: 'Geist')),
-        subtitle: Text.verbatim(g.summary.text),
-        trailing: const Icon(Icons.chevron_right),
-      ),
     );
   }
 

@@ -311,7 +311,7 @@ class _AttendanceReportPageState extends State<AttendanceReportPage> {
                     ),
                     // the actions menu lives in the details card
                     PopupMenuButton<String>(
-                                    iconColor: const Color(0xFF3C6E87),
+                                    iconColor: AppColors.accent(context),
                                     padding: EdgeInsets.zero,
                                     tooltip: tr(context, 'More'),
                                     onSelected: (v) {
@@ -549,7 +549,7 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF3C6E87)),
+          Icon(icon, size: 18, color: AppColors.accent(context)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(text,
@@ -771,7 +771,7 @@ class _EmergencyRow extends StatelessWidget {
           if (spec != null && spec.startsWith('i:') &&
               GuidelineIcons.map.containsKey(spec.substring(2)))
             Icon(GuidelineIcons.map[spec.substring(2)],
-                size: 18, color: const Color(0xFF3C6E87))
+                size: 18, color: AppColors.accent(context))
           else if (spec != null && spec.isNotEmpty)
             SizedBox(
                 width: 18,
@@ -779,8 +779,8 @@ class _EmergencyRow extends StatelessWidget {
                 child: GuidelineIcon(
                     spec: spec, fallback: Icons.warning_amber, size: 18))
           else
-            const Icon(Icons.warning_amber,
-                size: 18, color: Color(0xFF3C6E87)),
+            Icon(Icons.warning_amber,
+                size: 18, color: AppColors.accent(context)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(type,

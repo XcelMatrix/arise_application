@@ -24,8 +24,6 @@ class GuidePage extends StatelessWidget {
   Widget build(BuildContext context) {
     LangScope.of(context); // rebuild when the language changes
     final acc = context.watch<AccountCubit>().state;
-    final staff = acc.canAccess(Feature.attendance) ||
-        acc.canAccess(Feature.timedConsole);
 
     // (title, lines) in English and Filipino
     final everyone = <_Sec>[
@@ -44,8 +42,8 @@ class GuidePage extends StatelessWidget {
             'Sa ibaba ng mga anunsyo ay ang mga shortcut papunta sa Disaster Resources at, para sa mga guro, Attendance at Console.'),
       ]),
       _Sec(Icons.menu_book, 'Guidelines', 'Mga Gabay', [
-        _L('Open Resources, then Guidelines, to read what to do before, during and after each disaster, plus the Go Bag, Evacuation Procedure, Lockdown Procedure and First Aid Procedure.',
-            'Buksan ang Resources, saka ang Guidelines, para mabasa ang gagawin bago, habang at matapos ang bawat sakuna, pati ang Go Bag, Evacuation Procedure, Lockdown Procedure at First Aid Procedure.'),
+        _L('Open Resources, then Guidelines, to read what to do before, during and after each disaster, plus the Go Bag.',
+            'Buksan ang Resources, saka ang Guidelines, para mabasa ang gagawin bago, habang at matapos ang bawat sakuna, pati ang Go Bag.'),
         _L('Guidelines are grouped in categories. Tap one to open it: the big icon, a description, then the steps with their icons.',
             'Nakapangkat ang mga gabay sa mga kategorya. I-tap ang isa para buksan: ang malaking icon, ang paglalarawan, at ang mga hakbang na may kani-kanilang icon.'),
         _L('The guidelines follow the language you pick in Settings (English or Filipino).',
@@ -178,23 +176,6 @@ class GuidePage extends StatelessWidget {
         ]),
     ];
 
-    Widget header(String en, String fil) => Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
-          child: Row(children: [
-            const Expanded(child: Divider(color: _blue, thickness: 2)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text.verbatim(pickLang(en, fil),
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: _blue,
-                      fontFamily: 'Geist')),
-            ),
-            const Expanded(child: Divider(color: _blue, thickness: 2)),
-          ]),
-        );
-
     return Scaffold(
       appBar: AppBar(
         leading: const BackOrLogo(),
@@ -217,18 +198,10 @@ class GuidePage extends StatelessWidget {
           children: [
             const _Intro(),
             const SizedBox(height: 16),
-            header('For everyone', 'Para sa lahat'),
             for (final s in everyone) _Section(sec: s),
-            if (teachers.isNotEmpty) ...[
-              header(
-                  acc.rank >= 3 && !staff
-                      ? 'For admins'
-                      : 'For teachers and admins',
-                  acc.rank >= 3 && !staff
-                      ? 'Para sa mga admin'
-                      : 'Para sa mga guro at admin'),
+            // teacher / admin sections are never shown to students
+            if (acc.rank >= 2)
               for (final s in teachers) _Section(sec: s),
-            ],
             const SizedBox(height: 40),
           ],
         ),

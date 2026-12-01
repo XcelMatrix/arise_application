@@ -282,17 +282,17 @@ class _TimedConsolePageState extends State<TimedConsolePage> {
                                   borderRadius: BorderRadius.circular(10)),
                             ),
                             onPressed: cubit.startDrill,
-                            child: const Text('Start drill'),
+                            child: const Text('Start Drill'),
                           ),
                         IconButton(
                           tooltip: tr(context, 'Drill history'),
-                          icon: const Icon(Icons.history, color: _blue),
+                          icon: Icon(Icons.history, color: AppColors.accent(context)),
                           onPressed: () =>
                               Navigator.push(context, DrillHistoryPage.route()),
                         ),
                         IconButton(
                           tooltip: tr(context, 'Clear console'),
-                          icon: const Icon(Icons.delete_sweep, color: _blue),
+                          icon: Icon(Icons.delete_sweep, color: AppColors.accent(context)),
                           onPressed: cubit.clearConsole,
                         ),
                       ],

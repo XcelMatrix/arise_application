@@ -118,7 +118,8 @@ class AboutPage extends StatelessWidget {
   }
 }
 
-class _Block extends StatelessWidget {
+/// A section that starts closed (just the title); tap it to read the text.
+class _Block extends StatefulWidget {
   const _Block({required this.icon, required this.title, required this.body});
 
   final IconData icon;
@@ -126,51 +127,75 @@ class _Block extends StatelessWidget {
   final String body;
 
   @override
+  State<_Block> createState() => _BlockState();
+}
+
+class _BlockState extends State<_Block> {
+  /// The texts are written (see the pages above) but kept hidden for now: the
+  /// About page shows only the headings. Set to true to bring the text back
+  /// (each section then opens when tapped).
+  static const _showText = false;
+
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.card(context),
         border: Border.all(color: AppColors.border(context), width: 1.2),
         borderRadius: BorderRadius.circular(16),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3C6E87),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: Colors.white, size: 22),
+          InkWell(
+            onTap: _showText ? () => setState(() => _open = !_open) : null,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3C6E87),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(widget.icon, color: Colors.white, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text.verbatim(
+                      widget.title,
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF3C6E87),
+                          fontFamily: 'Geist'),
+                    ),
+                  ),
+                  if (_showText)
+                    Icon(_open ? Icons.expand_less : Icons.expand_more,
+                        color: const Color(0xFF3C6E87)),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text.verbatim(
-                  title,
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF3C6E87),
-                      fontFamily: 'Geist'),
-                ),
+            ),
+          ),
+          if (_showText && _open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text.verbatim(
+                widget.body,
+                style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.4,
+                    color: Color(0xFF3C6E87),
+                    fontFamily: 'Geist'),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text.verbatim(
-            body,
-            style: const TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                color: Color(0xFF3C6E87),
-                fontFamily: 'Geist'),
-          ),
+            ),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:arise_application/core/theme/app_colors.dart';
 import 'package:arise_application/core/widgets/flashing_logo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:arise_application/translations/translated_text.dart';
@@ -24,7 +25,7 @@ class AnnouncementsSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.campaign, color: _blue),
+            Icon(Icons.campaign, color: AppColors.accent(context)),
             const SizedBox(width: 8),
             const Expanded(
               child: Text('Announcements',
@@ -36,7 +37,8 @@ class AnnouncementsSection extends StatelessWidget {
             ),
             if (canPost)
               TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: _blue),
+                style: TextButton.styleFrom(
+                    foregroundColor: AppColors.accent(context)),
                 onPressed: () => showAnnouncementEditor(context),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Post'),
@@ -61,7 +63,8 @@ class AnnouncementsSection extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              style: TextButton.styleFrom(foregroundColor: _blue),
+              style: TextButton.styleFrom(
+                  foregroundColor: AppColors.accent(context)),
               onPressed: () => Navigator.push(context, AnnouncementsPage.route()),
               child: const Text('See all announcements'),
             ),
