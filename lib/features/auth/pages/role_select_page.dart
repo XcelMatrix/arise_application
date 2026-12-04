@@ -37,40 +37,44 @@ class RoleSelectPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
-            _RoleCard(
+            _RoleBanner(
               title: 'Teacher',
-              icon: Icons.edit,
               description:
-                  'A teacher account can take attendance, run drills and use '
-                  'the chat. It has to be approved first.',
+                  'Take attendance, run drills and use the chat. Needs approval first.',
+              icon: Icons.cast_for_education,
+              pictureOnLeft: true,
               onTap: () => Navigator.push(
                 context,
                 RegisterPage.route(isTeacher: true),
               ),
             ),
-            const SizedBox(height: 16),
-            _RoleCard(
+            const SizedBox(height: 14),
+            _RoleBanner(
               title: 'Student',
-              icon: Icons.school,
               description:
-                  'A student account can view the evacuation map and manage '
-                  'its own profile.',
+                  'View the evacuation map and guidelines, and manage your profile.',
+              icon: Icons.school,
+              pictureOnLeft: false,
               onTap: () => Navigator.push(
                 context,
                 RegisterPage.route(),
               ),
             ),
-            const SizedBox(height: 28),
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: const Center(
-                child: Text(
-                  'Already have an account? Sign in',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: _blue,
-                    fontFamily: 'Geist',
-                  ),
+            const SizedBox(height: 16),
+            // directly under the student button
+            SizedBox(
+              height: 52,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _blue,
+                  side: BorderSide(color: AppColors.border(context), width: 1.2),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Already have an account? Log in',
+                  style: TextStyle(fontSize: 16, fontFamily: 'Geist'),
                 ),
               ),
             ),
@@ -82,64 +86,104 @@ class RoleSelectPage extends StatelessWidget {
   }
 }
 
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({
+/// A big solid button: a picture that pokes out above the top edge on one
+/// side, and the title with a short description on the other. A thin outline
+/// sits around it, and the two buttons alternate sides.
+class _RoleBanner extends StatelessWidget {
+  const _RoleBanner({
     required this.title,
-    required this.icon,
     required this.description,
+    required this.icon,
+    required this.pictureOnLeft,
     required this.onTap,
   });
 
   final String title;
-  final IconData icon;
   final String description;
+  final IconData icon;
+  final bool pictureOnLeft;
   final VoidCallback onTap;
 
   static const _blue = Color(0xFF3C6E87);
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.soft(context),
-      borderRadius: BorderRadius.circular(20),
-      elevation: 2,
-      shadowColor: const Color(0x33000000),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.body(context),
-                        fontFamily: 'Geist',
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: AppColors.body(context)),
-                ],
+    final picture = SizedBox(
+      width: 104,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Positioned(
+            bottom: 10,
+            child: Container(
+              width: 96,
+              height: 146,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(48), bottom: Radius.circular(18)),
+                border: Border.all(color: Colors.white, width: 2.5),
               ),
-              const SizedBox(height: 16),
-              Icon(icon, size: 64, color: _blue),
-              const SizedBox(height: 16),
-              Text(
-                description,
-                textAlign: TextAlign.center,
+              child: Align(
+                alignment: const Alignment(0, -0.35),
+                child: Icon(icon, color: Colors.white, size: 58),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final label = Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
                 style: const TextStyle(
-                  fontSize: 14,
-                  color: _blue,
-                  fontFamily: 'Geist',
-                ),
-              ),
-            ],
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    fontFamily: 'Geist')),
+            const SizedBox(height: 4),
+            Text(description,
+                style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.3,
+                    color: Color(0xFFE6F2F7),
+                    fontFamily: 'Geist')),
+          ],
+        ),
+      ),
+    );
+
+    return Padding(
+      // room for the picture to stick out above the button
+      padding: const EdgeInsets.only(top: 26),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.border(context), width: 1.5),
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Container(
+            height: 132,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: _blue,
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: const [
+                BoxShadow(
+                    color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 4)),
+              ],
+            ),
+            child: Row(
+              children: pictureOnLeft ? [picture, label] : [label, picture],
+            ),
           ),
         ),
       ),

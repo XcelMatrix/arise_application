@@ -183,7 +183,7 @@ class SettingsPage extends StatelessWidget {
               // ------------------------------------------- Language and time
               _Group(
                 icon: Icons.language,
-                title: "Language and Time",
+                title: "Language and time",
                 children: [
                   _Setting(children: [
                   _Label("Language", "Choose the language of the app."),
@@ -232,6 +232,8 @@ class SettingsPage extends StatelessWidget {
                       style: SegmentedButton.styleFrom(
                         selectedBackgroundColor: _blue,
                         selectedForegroundColor: Colors.white,
+                        foregroundColor: _blue,
+                        side: const BorderSide(color: _blue),
                       ),
                       segments: [
                         ButtonSegment(
@@ -318,9 +320,11 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(children: [
-        Icon(icon, size: 20, color: const Color(0xFF3C6E87)),
+        Icon(icon, size: 20, color: AppColors.accent(context)),
         const SizedBox(width: 10),
-        Text(label),
+        Text(label,
+            style: TextStyle(
+                color: AppColors.accent(context), fontFamily: 'Geist')),
       ]);
 }
 
@@ -345,6 +349,9 @@ class _Dropdown<T> extends StatelessWidget {
         if (v != null) onChanged(v);
       },
       dropdownColor: AppColors.card(context),
+      iconEnabledColor: AppColors.accent(context),
+      style: TextStyle(
+          color: AppColors.accent(context), fontFamily: 'Geist', fontSize: 16),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.field(context),
@@ -410,7 +417,7 @@ class _Group extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
             child: Row(
               children: [
-                Icon(icon, size: 22, color: const Color(0xFF3C6E87)),
+                Icon(icon, size: 22, color: AppColors.accent(context)),
                 const SizedBox(width: 10),
                 Text(title,
                     style: const TextStyle(

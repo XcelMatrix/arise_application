@@ -104,27 +104,33 @@ class _TourPageState extends State<TourPage> {
     widget.onDone();
   }
 
-  Widget _picture(_Slide s) {
-    final fallback = Container(
-      decoration: BoxDecoration(
-        color: _blue,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Center(child: Icon(s.icon, size: 96, color: Colors.white)),
-    );
-    if (s.image == null) return fallback;
+  /// The picture of a slide, inside a bordered rounded panel.
+  Widget _picture(BuildContext context, _Slide s) {
+    final border = Border.all(color: AppColors.border(context), width: 1.2);
+    Widget panel(Widget child) => Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppColors.soft(context),
+            border: border,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        );
+
+    // first slide: the ARISE icon with the ARISE wordmark under it, as on the
+    // login page but bigger, centred and always inside the screen
     if (s.image == 'assets/icons/icon.png') {
-      // first slide: the ARISE icon with the ARISE wordmark under it, as on
-      // the login page but bigger, centred and always inside the screen
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+      return panel(Padding(
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Flexible(
               flex: 5,
               child: Image.asset('assets/icons/icon.png',
-                  fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => Icon(s.icon, size: 96, color: _blue)),
             ),
             const SizedBox(height: 12),
             Flexible(
@@ -135,17 +141,70 @@ class _TourPageState extends State<TourPage> {
             ),
           ],
         ),
-      );
+      ));
     }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: Image.asset(
-        s.image!,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        errorBuilder: (_, _, _) => fallback,
+
+    // a round badge with the slide's icon, used on every other slide
+    final badge = Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: _blue,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: const [
+          BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
+        ],
       ),
+      child: Icon(s.icon, color: Colors.white, size: 32),
     );
+
+    if (s.image == null) {
+      // no photo: big rings around the icon
+      return panel(Center(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            for (final d in const [230.0, 170.0])
+              Container(
+                width: d,
+                height: d,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _blue.withValues(alpha: d > 200 ? 0.08 : 0.14),
+                ),
+              ),
+            Container(
+              width: 112,
+              height: 112,
+              decoration: const BoxDecoration(color: _blue, shape: BoxShape.circle),
+              child: Icon(s.icon, size: 60, color: Colors.white),
+            ),
+          ],
+        ),
+      ));
+    }
+
+    return panel(Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          s.image!,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Container(color: _blue),
+        ),
+        Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.transparent, Color(0x99000000)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+        ),
+        Positioned(left: 16, bottom: 16, child: badge),
+      ],
+    ));
   }
 
   @override
@@ -157,15 +216,25 @@ class _TourPageState extends State<TourPage> {
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _finish,
-                child: const Text('Skip',
-                    style: TextStyle(
-                        color: _blue,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Geist')),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 6, 12, 0),
+              child: Row(
+                children: [
+                  Text.verbatim('${_page + 1} / ${slides.length}',
+                      style: const TextStyle(
+                          color: _blue,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Geist')),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _finish,
+                    child: const Text('Skip',
+                        style: TextStyle(
+                            color: _blue,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Geist')),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -176,26 +245,30 @@ class _TourPageState extends State<TourPage> {
                 itemBuilder: (context, i) {
                   final s = slides[i];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Column(
                       children: [
-                        Expanded(child: _picture(s)),
-                        const SizedBox(height: 24),
+                        Expanded(child: _picture(context, s)),
+                        const SizedBox(height: 22),
                         Text(s.title,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w900,
                                 color: _blue,
                                 fontFamily: 'Geist')),
                         const SizedBox(height: 10),
-                        Text(s.text,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                fontSize: 15,
-                                color: AppColors.body(context),
-                                fontFamily: 'Geist')),
-                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text(s.text,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontSize: 15.5,
+                                  height: 1.4,
+                                  color: AppColors.body(context),
+                                  fontFamily: 'Geist')),
+                        ),
+                        const SizedBox(height: 14),
                       ],
                     ),
                   );
@@ -209,7 +282,7 @@ class _TourPageState extends State<TourPage> {
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: i == _page ? 22 : 8,
+                    width: i == _page ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
                       color: i == _page ? _blue : Colors.grey.shade400,
@@ -218,30 +291,55 @@ class _TourPageState extends State<TourPage> {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.fromLTRB(28, 4, 28, 20),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _blue,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+              child: Row(
+                children: [
+                  if (_page > 0) ...[
+                    SizedBox(
+                      height: 50,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: _blue,
+                          side: BorderSide(
+                              color: AppColors.border(context), width: 1.2),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () => _controller.previousPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                        ),
+                        child: const Icon(Icons.arrow_back),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: SizedBox(
+                      height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _blue,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: last
+                            ? _finish
+                            : () => _controller.nextPage(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeOut,
+                                ),
+                        child: Text(last ? 'Get started' : 'Next',
+                            style: const TextStyle(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontFamily: 'Geist')),
+                      ),
+                    ),
                   ),
-                  onPressed: last
-                      ? _finish
-                      : () => _controller.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOut,
-                          ),
-                  child: Text(last ? 'Get started' : 'Next',
-                      style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                          fontFamily: 'Geist')),
-                ),
+                ],
               ),
             ),
           ],

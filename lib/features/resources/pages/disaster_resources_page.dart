@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:arise_application/core/widgets/resource_card.dart';
 import 'package:arise_application/core/widgets/back_or_logo.dart';
 import 'package:arise_application/translations/translated_text.dart';
-import 'package:arise_application/core/theme/app_colors.dart';
 import 'package:arise_application/core/widgets/app_drawer.dart';
 import 'package:arise_application/features/account/widgets/profile_menu_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -110,9 +110,9 @@ class _DisasterResourcesPageState extends State<DisasterResourcesPage> {
             const SizedBox(height: 8),
 
             // Guidelines (disaster guidelines and the emergency guides)
-            _buildResourceCard(
-              context,
+            ResourceCard(
               title: "Guidelines",
+              description: "What to do before, during and after each disaster.",
               icon: Icons.menu_book_rounded,
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const DisasterGuidelinesPage()));
@@ -122,9 +122,9 @@ class _DisasterResourcesPageState extends State<DisasterResourcesPage> {
             const SizedBox(height: 26),
 
             // Emergency Contacts Button
-            _buildResourceCard(
-              context,
+            ResourceCard(
               title: "Emergency Contacts",
+              description: "Phone numbers to call in an emergency.",
               icon: Icons.phone_rounded,
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const EmergencyContactsPage()));
@@ -134,9 +134,9 @@ class _DisasterResourcesPageState extends State<DisasterResourcesPage> {
             const SizedBox(height: 26),
 
             // Evacuation Plan Button
-            _buildResourceCard(
-              context,
+            ResourceCard(
               title: "Evacuation Plan",
+              description: "Maps and exits for every building and floor.",
               icon: Icons.location_on,
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const EvacuationPlanPage()));
@@ -186,66 +186,6 @@ class _DisasterResourcesPageState extends State<DisasterResourcesPage> {
             .where((e) => _visibleNav(context).contains(e.key))
             .map((e) => e.value)
             .toList(),
-      ),
-    );
-  }
-
-  // Card layout matching the style from your screenshot reference
-  Widget _buildResourceCard(
-    BuildContext context, {
-    required String title,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 140,
-        padding: const EdgeInsets.symmetric(horizontal: 22),
-        decoration: BoxDecoration(
-          color: AppColors.card(context), // Light card background color
-          border: Border.all(color: AppColors.border(context), width: 1.2),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A000000),
-              blurRadius: 6,
-              offset: Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Darker rounded container for the icon
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: const Color(0xFF3C6E87),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                icon,
-                color: Colors.white,
-                size: 46,
-              ),
-            ),
-            const SizedBox(width: 24),
-            // Title text
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.text(context),
-                  fontFamily: 'Geist',
-                ),
-                maxLines: 2,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

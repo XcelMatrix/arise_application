@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:arise_application/core/widgets/resource_card.dart';
 import 'package:arise_application/features/announcements/widgets/announcements_section.dart';
 import 'package:arise_application/core/widgets/back_or_logo.dart';
 import 'package:arise_application/core/widgets/flashing_logo.dart';
@@ -129,11 +130,10 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 8),
 
                 // go to the disaster resources
-                _buildGoogleClassroomCard(
-                  context,
+                ResourceCard(
                   title: "Disaster Resources",
-                  description: "Guidelines and evacuation plans.",
-                  imagePath: "assets/images/evacuation_banner.png",
+                  description: "Guidelines, contacts and evacuation plans.",
+                  icon: Icons.health_and_safety,
                   onTap: () => Navigator.push(context, MaterialPageRoute(
                     builder: (context) => const DisasterResourcesPage()
                   )),
@@ -141,11 +141,10 @@ class _HomePageState extends State<HomePage> {
 
                 if (canAttendance) ...[
                 const SizedBox(height: 26),
-                _buildGoogleClassroomCard(
-                  context,
+                ResourceCard(
                   title: "Attendance Report",
-                  description: "Your attendance records.",
-                  imagePath: "assets/images/attendance_banner.png",
+                  description: "Take attendance and send your reports.",
+                  icon: Icons.assignment_turned_in,
                   onTap: () {
                     if (!_allowed(Feature.attendance)) return _denied();
                     Navigator.push(context, MaterialPageRoute(
@@ -157,11 +156,10 @@ class _HomePageState extends State<HomePage> {
 
                 if (canConsole) ...[
                 const SizedBox(height: 26),
-                _buildGoogleClassroomCard(
-                  context,
+                ResourceCard(
                   title: "Console",
-                  description: "Terminal sessions and tools.",
-                  imagePath: "assets/images/console_banner.png",
+                  description: "Run drills and follow them live.",
+                  icon: Icons.terminal,
                   onTap: () {
                     if (!_allowed(Feature.timedConsole)) return _denied();
                     Navigator.push(context, MaterialPageRoute(
@@ -216,95 +214,6 @@ class _HomePageState extends State<HomePage> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildGoogleClassroomCard(
-    BuildContext context, {
-    required String title,
-    required String description,
-    required String imagePath,
-    required VoidCallback onTap,
-    bool locked = false,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 190,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x26000000),
-              blurRadius: 8,
-              offset: Offset(0, 4),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              imagePath,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(color: const Color(0xFF3C6E87));
-              },
-            ),
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.transparent,
-                    Color(0xAA000000)
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-            ),
-            if (locked)
-              Container(
-                color: const Color(0x99000000),
-                alignment: Alignment.topRight,
-                padding: const EdgeInsets.all(12),
-                child: const Icon(Icons.lock, color: Colors.white, size: 24),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontFamily: 'Geist',
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: Color(0xFFE0E0E0),
-                      fontFamily: 'Geist',
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

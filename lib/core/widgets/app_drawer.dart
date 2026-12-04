@@ -45,12 +45,12 @@ class AppDrawer extends StatelessWidget {
     Widget? trailing,
   }) {
     return ListTile(
-      leading: Icon(icon, color: _blue),
+      leading: Icon(icon, color: AppColors.accent(context)),
       title: Text(
         label,
         style: TextStyle(
           fontSize: 16,
-          color: AppColors.text(context),
+          color: AppColors.accent(context),
           fontFamily: 'Geist',
         ),
       ),

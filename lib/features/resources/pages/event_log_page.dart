@@ -170,24 +170,37 @@ class _EventLogBodyState extends State<EventLogBody> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final f in const [
-                        ('all', 'All'),
-                        ('alerts', 'Alerts'),
-                        ('drills', 'Drills'),
-                      ])
-                        ChoiceChip(
-                          label: Text(f.$2),
-                          selected: _filter == f.$1,
-                          selectedColor: _blue,
-                          labelStyle: TextStyle(
-                              color: _filter == f.$1 ? Colors.white : null,
-                              fontFamily: 'Geist'),
-                          onSelected: (_) => setState(() => _filter = f.$1),
-                        ),
-                    ],
+                  // same tab style as the Console page
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      style: SegmentedButton.styleFrom(
+                        selectedBackgroundColor: _blue,
+                        side: const BorderSide(color: _blue),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                        selectedForegroundColor: Colors.white,
+                        foregroundColor: _blue, // tabs that are not selected
+                      ),
+                      segments: const [
+                        ButtonSegment(
+                            value: 'all',
+                            icon: Icon(Icons.list),
+                            label: Text('All')),
+                        ButtonSegment(
+                            value: 'alerts',
+                            icon: Icon(Icons.warning_amber_rounded),
+                            label: Text('Alerts')),
+                        ButtonSegment(
+                            value: 'drills',
+                            icon: Icon(Icons.fact_check),
+                            label: Text('Drills')),
+                      ],
+                      selected: {_filter},
+                      onSelectionChanged: (v) =>
+                          setState(() => _filter = v.first),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   if (offline)

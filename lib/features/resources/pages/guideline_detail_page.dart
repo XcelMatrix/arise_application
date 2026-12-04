@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:arise_application/core/data/content_cubits.dart';
+import 'package:arise_application/core/theme/app_colors.dart';
 import 'package:arise_application/features/account/cubit/account_cubit.dart';
 import 'package:arise_application/features/resources/data/guideline_icons.dart';
 import 'package:arise_application/features/resources/data/guideline_text.dart';
@@ -83,10 +84,10 @@ class GuidelineDetailPage extends StatelessWidget {
       }
     }
 
-    PopupMenuButton<String> menu(int index, {Widget? child}) =>
+    PopupMenuButton<String> menu(int index, {Widget? child, Color? color}) =>
         PopupMenuButton<String>(
           icon: child == null
-              ? const Icon(Icons.more_vert, size: 20, color: Colors.grey)
+              ? Icon(Icons.more_vert, size: 20, color: color ?? Colors.grey)
               : null,
           padding: EdgeInsets.zero,
           onSelected: (a) => onMenu(a, index),
@@ -108,55 +109,61 @@ class GuidelineDetailPage extends StatelessWidget {
     final body = <Widget>[];
     final desc = (g['description'] as String?) ?? '';
     final descFil = (g['description_fil'] as String?) ?? '';
-    // the big icon on top, the description centred below it
-    body.add(Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Column(
+    // hero: the big icon, the title and the description in one card
+    body.add(Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      decoration: BoxDecoration(
+        color: AppColors.soft(context),
+        border: Border.all(color: AppColors.border(context), width: 1.2),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Column(
             children: [
-              if (canEdit) const SizedBox(width: 48), // balances the buttons
-              GuidelineIcon(spec: g['icon'] as String?, size: 120),
-              if (canEdit)
-                SizedBox(
-                  width: 48,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: tr(context, 'Edit'),
-                        icon: const Icon(Icons.edit, color: _blue),
-                        onPressed: () =>
-                            editGuidelineEntry(context, row: g, count: count),
-                      ),
-                      IconButton(
-                        tooltip: tr(context, 'Delete'),
-                        icon: const Icon(Icons.delete_outline, color: _blue),
-                        onPressed: () async {
-                          final nav = Navigator.of(context);
-                          if (await deleteGuidelineEntry(context, g)) {
-                            nav.pop();
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: 4),
+              GuidelineIcon(spec: g['icon'] as String?, size: 104),
+              const SizedBox(height: 14),
+              Text.verbatim(g['title'] as String,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: _blue,
+                      fontFamily: 'Geist')),
+              if (desc.isNotEmpty || descFil.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                const Divider(color: _blue, thickness: 2, height: 2),
+                const SizedBox(height: 12),
+                _Bilingual(en: desc, fil: descFil, center: true),
+              ],
             ],
           ),
-          const SizedBox(height: 12),
-          Text.verbatim(g['title'] as String,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: _blue,
-                  fontFamily: 'Geist')),
-          if (desc.isNotEmpty || descFil.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            _Bilingual(en: desc, fil: descFil, center: true),
-          ],
+          if (canEdit)
+            Positioned(
+              top: -8,
+              right: -10,
+              child: Row(children: [
+                IconButton(
+                  tooltip: tr(context, 'Edit'),
+                  icon: const Icon(Icons.edit, color: _blue),
+                  onPressed: () =>
+                      editGuidelineEntry(context, row: g, count: count),
+                ),
+                IconButton(
+                  tooltip: tr(context, 'Delete'),
+                  icon: const Icon(Icons.delete_outline, color: _blue),
+                  onPressed: () async {
+                    final nav = Navigator.of(context);
+                    if (await deleteGuidelineEntry(context, g)) {
+                      nav.pop();
+                    }
+                  },
+                ),
+              ]),
+            ),
         ],
       ),
     ));
@@ -187,7 +194,7 @@ class GuidelineDetailPage extends StatelessWidget {
         ));
         continue;
       }
-      body.add(_row(context, r, canEdit ? (n) => menu(n) : null, i));
+      body.add(_row(context, r, canEdit ? (n, {color}) => menu(n, color: color) : null, i));
       i++;
     }
 
@@ -233,9 +240,9 @@ class GuidelineDetailPage extends StatelessWidget {
 
   Widget _tile(Map<String, dynamic> r, Widget Function(Widget child)? wrap) {
     final tile = Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
-          color: _blue, borderRadius: BorderRadius.circular(12)),
+          color: _blue, borderRadius: BorderRadius.circular(16)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -253,51 +260,54 @@ class GuidelineDetailPage extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, Map<String, dynamic> r,
-      Widget Function(int index)? menu, int index) {
+      Widget Function(int index, {Color? color})? menu, int index) {
     final kind = r['kind'] as String? ?? 'item';
     final fil = (r['fil'] as String?) ?? '';
     final en = pickLang((r['en'] as String?) ?? '', fil);
     final more = menu == null ? const SizedBox.shrink() : menu(index);
+    final moreWhite =
+        menu == null ? const SizedBox.shrink() : menu(index, color: Colors.white);
 
     switch (kind) {
       case 'section':
-        // the title sits between two thick lines, so each section stands apart
+        // a solid cyan bar with the title; long titles wrap to fit the screen
         return Padding(
-          padding: const EdgeInsets.only(top: 26, bottom: 10),
-          // thick lines above and below; long titles wrap to fit the screen
+          padding: const EdgeInsets.only(top: 24, bottom: 10),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: const BoxDecoration(
-              border: Border.symmetric(
-                  horizontal: BorderSide(color: _blue, width: 3)),
+            padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+            decoration: BoxDecoration(
+              color: _blue,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(children: [
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text.verbatim(_titleCase(en),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w900,
-                          color: _blue,
-                          fontFamily: 'Geist')),
-                ),
+                child: Text.verbatim(_titleCase(en),
+                    style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        fontFamily: 'Geist')),
               ),
-              more,
+              moreWhite,
             ]),
           ),
         );
       case 'heading':
         return Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 4),
+          padding: const EdgeInsets.only(top: 14, bottom: 6),
           child: Row(children: [
+            Container(
+              width: 5,
+              height: 20,
+              decoration: BoxDecoration(
+                  color: _blue, borderRadius: BorderRadius.circular(3)),
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Text.verbatim(en,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 15,
+                  style: const TextStyle(
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: _blue,
                       fontFamily: 'Geist')),
@@ -307,38 +317,52 @@ class GuidelineDetailPage extends StatelessWidget {
         );
       case 'bullet':
         return Padding(
-          padding: const EdgeInsets.only(left: 52, top: 2, bottom: 2),
+          padding: const EdgeInsets.only(left: 14, top: 3, bottom: 3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: RichText(
-                text: TextSpan(
-                  style: TextStyle(
-                      fontSize: 14,
-                      color: _blue,
-                      fontFamily: 'Geist'),
-                  children: [
-                    const TextSpan(text: '•  '),
-                    TextSpan(
-                        text: en,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ],
-                ),
+            Padding(
+              padding: const EdgeInsets.only(top: 7, right: 10),
+              child: Container(
+                width: 7,
+                height: 7,
+                decoration:
+                    const BoxDecoration(color: _blue, shape: BoxShape.circle),
               ),
+            ),
+            Expanded(
+              child: Text.verbatim(en,
+                  style: const TextStyle(
+                      fontSize: 14.5,
+                      height: 1.35,
+                      fontWeight: FontWeight.w600,
+                      color: _blue,
+                      fontFamily: 'Geist')),
             ),
             more,
           ]),
         );
       case 'text':
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+          decoration: BoxDecoration(
+            color: AppColors.soft(context),
+            border: Border.all(color: AppColors.border(context), width: 1.2),
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _Bilingual(en: en, fil: fil, boldEn: false)),
             more,
           ]),
         );
-      default: // item
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
+      default: // item: a step with its icon, in a card
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+          decoration: BoxDecoration(
+            color: AppColors.card(context),
+            border: Border.all(color: AppColors.border(context), width: 1.2),
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             GuidelineIcon(
                 spec: r['icon'] as String?,

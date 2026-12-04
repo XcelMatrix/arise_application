@@ -324,6 +324,59 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  // ------------------------------------------------------------ layout bits
+  Widget _card(BuildContext context,
+      {required List<Widget> children,
+      EdgeInsets padding = const EdgeInsets.all(16)}) {
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.card(context),
+        border: Border.all(color: AppColors.border(context), width: 1.2),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+  }
+
+  Widget _title(BuildContext context, IconData icon, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+        child: Row(children: [
+          Icon(icon, size: 20, color: AppColors.accent(context)),
+          const SizedBox(width: 8),
+          Text(text,
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.accent(context),
+                  fontFamily: 'Geist')),
+        ]),
+      );
+
+  Widget _chip(BuildContext context, IconData icon, String text,
+      {required bool verbatim}) {
+    final style = TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+        color: AppColors.accent(context),
+        fontFamily: 'Geist');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.soft(context),
+        border: Border.all(color: AppColors.border(context), width: 1.2),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: AppColors.accent(context)),
+        const SizedBox(width: 6),
+        verbatim ? Text.verbatim(text, style: style) : Text(text, style: style),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AccountCubit, AccountState>(
@@ -347,284 +400,350 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             centerTitle: true,
           ),
-          body: Center(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
-              children: [
-                // avatar (tap to add / change / remove)
-                Center(
-                  child: GestureDetector(
-                    onTap: _uploading
-                        ? null
-                        : () => _avatarMenu(account.avatarUrl != null),
-                    child: Stack(
-                      children: [
-                        Container(
-                          width: 112,
-                          height: 112,
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD9D9D9),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: _uploading
-                              ? const FlashingLogo()
-                              : account.avatarUrl != null
-                                  ? Image.network(
-                                      account.avatarUrl!,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) => const Icon(
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            children: [
+              // ---------------------------------------------- header card
+              _card(
+                context,
+                padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+                children: [
+                  Center(
+                    child: GestureDetector(
+                      onTap: _uploading
+                          ? null
+                          : () => _avatarMenu(account.avatarUrl != null),
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: 112,
+                            height: 112,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFD9D9D9),
+                              borderRadius: BorderRadius.circular(56),
+                              border: Border.all(
+                                  color: AppColors.accent(context), width: 2),
+                            ),
+                            child: _uploading
+                                ? const FlashingLogo()
+                                : account.avatarUrl != null
+                                    ? Image.network(
+                                        account.avatarUrl!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) => const Icon(
+                                          Icons.person,
+                                          size: 80,
+                                          color: Color(0xFFACACAC),
+                                        ),
+                                      )
+                                    : const Icon(
                                         Icons.person,
-                                        size: 96,
+                                        size: 80,
                                         color: Color(0xFFACACAC),
                                       ),
-                                    )
-                                  : const Icon(
-                                      Icons.person,
-                                      size: 96,
-                                      color: Color(0xFFACACAC),
-                                    ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: const BoxDecoration(
-                              color: _blue,
-                              shape: BoxShape.circle,
+                          ),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: _blue,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: AppColors.card(context), width: 2),
+                              ),
+                              child: const Icon(Icons.edit,
+                                  size: 15, color: Colors.white),
                             ),
-                            child: const Icon(Icons.edit,
-                                size: 16, color: Colors.white),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // shown name + username + role
-                Center(
-                  child: Text(
-                    account.shownName,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: _blue,
-                      fontFamily: 'Geist',
-                    ),
-                  ),
-                ),
-                if (account.username != null)
+                  const SizedBox(height: 14),
                   Center(
-                    child: Text(
-                      '@${account.username}',
-                      style: const TextStyle(
-                          fontSize: 14, color: Colors.grey, fontFamily: 'Geist'),
-                    ),
-                  ),
-                if (account.roleName.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.soft(context),
-                          border: Border.all(color: AppColors.border(context), width: 1.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          account.roleName.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: _blue,
-                            fontFamily: 'Geist',
-                          ),
-                        ),
+                    child: Text.verbatim(
+                      account.shownName,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text(context),
+                        fontFamily: 'Geist',
                       ),
                     ),
                   ),
-
-                // when the account was created
-                if (_joinedText(context) != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.calendar_today,
-                            size: 14, color: Colors.grey),
-                        const SizedBox(width: 6),
-                        Text.verbatim(
-                          _joinedText(context)!,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey,
-                            fontFamily: 'Geist',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                const SizedBox(height: 28),
-
-                // display name field
-                const Text(
-                  'Display name',
-                  style: TextStyle(
-                      fontSize: 13, color: Colors.grey, fontFamily: 'Geist'),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _nameController,
-                  enabled: !_saving,
-                  maxLength: 40,
-                  textCapitalization: TextCapitalization.words,
-                  onChanged: (_) => _nameTouched = true,
-                  decoration: InputDecoration(
-                    hintText: tr(context, "How your name appears"),
-                    hintStyle: TextStyle(
-                        fontSize: 16, color: Colors.grey, fontFamily: 'Geist'),
-                    counterText: '',
-                    filled: true,
-                    fillColor: AppColors.field(context),
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(10)),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _blue,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: _saving ? null : _saveName,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2),
-                        )
-                      : const Text(
-                          "Save name",
-                          style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                              fontFamily: 'Geist'),
-                        ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // email + verification status
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                      authService.emailVerified
-                          ? Icons.verified
-                          : Icons.mark_email_unread,
-                      color: authService.emailVerified
-                          ? Colors.green
-                          : Colors.orange),
-                  title: Text.verbatim(authService.email ?? ''),
-                  subtitle: Text(authService.emailVerified
-                      ? 'Email verified'
-                      : 'Email not verified yet'),
-                  trailing: TextButton(
-                    onPressed: authService.emailVerified
-                        ? _changeEmail
-                        : _resendVerification,
-                    child: Text(authService.emailVerified ? 'Change' : 'Resend'),
-                  ),
-                ),
-
-                // students: change grade and section
-                if (account.roleName == 'member')
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.school, color: _blue),
-                    title: Text.verbatim(account.grade == null
-                        ? tr(context, 'Not set')
-                        : '${tr(context, 'Grade')} ${account.grade} · ${account.section ?? ''}'),
-                    subtitle: const Text('Your grade and section'),
-                    trailing: TextButton(
-                      onPressed: () =>
-                          Navigator.push(context, ClassSetupPage.route()),
-                      child: const Text('Change'),
-                    ),
-                  ),
-
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _blue,
-                    side: const BorderSide(color: _blue),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                  ),
-                  onPressed: _changePassword,
-                  icon: const Icon(Icons.lock_reset),
-                  label: const Text('Change password'),
-                ),
-
-                const SizedBox(height: 24),
-
-                // logout button
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.soft(context),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: logout,
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.logout, color: _blue, size: 20),
-                      SizedBox(width: 8),
-                      Text(
-                        "Log out",
+                  if (account.username != null)
+                    Center(
+                      child: Text.verbatim(
+                        '@${account.username}',
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: _blue,
-                          fontFamily: 'Geist',
-                        ),
+                            fontSize: 14,
+                            color: AppColors.body(context),
+                            fontFamily: 'Geist'),
                       ),
+                    ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (account.roleName.isNotEmpty)
+                        _chip(context, Icons.badge_outlined,
+                            account.roleName.toUpperCase(),
+                            verbatim: false),
+                      if (_joinedText(context) != null)
+                        _chip(context, Icons.calendar_today,
+                            _joinedText(context)!,
+                            verbatim: true),
                     ],
                   ),
-                ),
+                ],
+              ),
 
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: _deleteAccount,
-                  icon: const Icon(Icons.delete_forever,
-                      size: 20, color: Color(0xFFB3261E)),
-                  label: const Text('Delete my account',
-                      style: TextStyle(color: Color(0xFFB3261E))),
+              // ---------------------------------------------- display name
+              _title(context, Icons.person_outline, 'Display name'),
+              _card(
+                context,
+                children: [
+                  TextField(
+                    controller: _nameController,
+                    enabled: !_saving,
+                    maxLength: 40,
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (_) => _nameTouched = true,
+                    decoration: InputDecoration(
+                      hintText: tr(context, "How your name appears"),
+                      hintStyle: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
+                          fontFamily: 'Geist'),
+                      counterText: '',
+                      filled: true,
+                      fillColor: AppColors.field(context),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _blue,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: _saving ? null : _saveName,
+                    child: _saving
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2),
+                          )
+                        : const Text(
+                            "Save name",
+                            style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontFamily: 'Geist'),
+                          ),
+                  ),
+                ],
+              ),
+
+              // ---------------------------------------------- account
+              _title(context, Icons.manage_accounts_outlined, 'Account'),
+              _card(
+                context,
+                padding: EdgeInsets.zero,
+                children: [
+                  // email: always one line, shrinks to fit however long it is
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+                    child: Row(
+                      children: [
+                        Icon(
+                            authService.emailVerified
+                                ? Icons.verified
+                                : Icons.mark_email_unread,
+                            color: authService.emailVerified
+                                ? Colors.green
+                                : Colors.orange),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: double.infinity,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text.verbatim(
+                                    authService.email ?? '',
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.text(context),
+                                      fontFamily: 'Geist',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                authService.emailVerified
+                                    ? 'Email verified'
+                                    : 'Email not verified yet',
+                                style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.body(context),
+                                    fontFamily: 'Geist'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                              foregroundColor: AppColors.accent(context)),
+                          onPressed: authService.emailVerified
+                              ? _changeEmail
+                              : _resendVerification,
+                          child: Text(
+                              authService.emailVerified ? 'Change' : 'Resend'),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // students: change grade and section
+                  if (account.roleName == 'member') ...[
+                    Divider(height: 1, color: AppColors.border(context)),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                      child: Row(
+                        children: [
+                          Icon(Icons.school, color: AppColors.accent(context)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text.verbatim(
+                                  account.grade == null
+                                      ? tr(context, 'Not set')
+                                      : '${tr(context, 'Grade')} ${account.grade} · ${account.section ?? ''}',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.text(context),
+                                    fontFamily: 'Geist',
+                                  ),
+                                ),
+                                Text(
+                                  'Your grade and section',
+                                  style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppColors.body(context),
+                                      fontFamily: 'Geist'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                                foregroundColor: AppColors.accent(context)),
+                            onPressed: () => Navigator.push(
+                                context, ClassSetupPage.route()),
+                            child: const Text('Change'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+
+                  Divider(height: 1, color: AppColors.border(context)),
+                  InkWell(
+                    onTap: _changePassword,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                      child: Row(
+                        children: [
+                          Icon(Icons.lock_reset,
+                              color: AppColors.accent(context)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Change password',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.text(context),
+                                fontFamily: 'Geist',
+                              ),
+                            ),
+                          ),
+                          Icon(Icons.chevron_right,
+                              color: AppColors.body(context)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 22),
+
+              // ---------------------------------------------- log out
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.soft(context),
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(
+                        color: AppColors.border(context), width: 1.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-              ],
-            ),
+                onPressed: logout,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.logout,
+                        color: AppColors.accent(context), size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Log out",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.accent(context),
+                        fontFamily: 'Geist',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: _deleteAccount,
+                icon: const Icon(Icons.delete_forever,
+                    size: 20, color: Color(0xFFB3261E)),
+                label: const Text('Delete my account',
+                    style: TextStyle(color: Color(0xFFB3261E))),
+              ),
+            ],
           ),
         );
       },

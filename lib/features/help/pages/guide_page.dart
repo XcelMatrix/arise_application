@@ -248,75 +248,142 @@ class _Intro extends StatelessWidget {
           style: const TextStyle(
               fontSize: 14, color: Color(0xFF3C6E87), fontFamily: 'Geist'),
         ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.touch_app, size: 16, color: AppColors.accent(context)),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text.verbatim(
+                pickLang('Tap a topic to open it. Tap it again to close it.',
+                    'I-tap ang paksa para buksan. I-tap muli para isara.'),
+                style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF3C6E87),
+                    fontFamily: 'Geist'),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
 }
 
-class _Section extends StatelessWidget {
+/// One help topic. It starts closed: tap it to read, tap again to close.
+class _Section extends StatefulWidget {
   const _Section({required this.sec});
 
   final _Sec sec;
 
   @override
+  State<_Section> createState() => _SectionState();
+}
+
+class _SectionState extends State<_Section> {
+  bool _open = false;
+
+  static const _blue = Color(0xFF3C6E87);
+
+  @override
   Widget build(BuildContext context) {
+    final sec = widget.sec;
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: AppColors.card(context),
         border: Border.all(color: AppColors.border(context), width: 1.2),
         borderRadius: BorderRadius.circular(16),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3C6E87),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(sec.icon, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text.verbatim(
-                  pickLang(sec.en, sec.fil),
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF3C6E87),
-                      fontFamily: 'Geist'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          for (final line in sec.lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+          InkWell(
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("•  ",
-                      style: TextStyle(color: Color(0xFF3C6E87))),
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: _blue,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(sec.icon, color: Colors.white, size: 23),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text.verbatim(
-                      pickLang(line.en, line.fil),
+                      pickLang(sec.en, sec.fil),
                       style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.35,
-                          color: Color(0xFF3C6E87),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: _blue,
                           fontFamily: 'Geist'),
                     ),
+                  ),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(Icons.expand_more,
+                        color: AppColors.accent(context)),
                   ),
                 ],
               ),
             ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Divider(color: _blue, thickness: 1.5, height: 1.5),
+                        const SizedBox(height: 10),
+                        for (final line in sec.lines)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(top: 7, right: 10),
+                                  child: Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                        color: AppColors.accent(context),
+                                        shape: BoxShape.circle),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text.verbatim(
+                                    pickLang(line.en, line.fil),
+                                    style: const TextStyle(
+                                        fontSize: 13.5,
+                                        height: 1.4,
+                                        color: _blue,
+                                        fontFamily: 'Geist'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
         ],
       ),
     );

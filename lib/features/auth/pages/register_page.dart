@@ -204,7 +204,7 @@ class _RegisterPageState extends State<RegisterPage> {
             // ARISE sign up text
             Center(
               child: Text(
-                widget.isTeacher ? "Teacher Sign Up" : "Sign Up", 
+                "Sign Up",
                 style: TextStyle(
                   fontSize: 32, 
                   fontWeight: FontWeight.bold, 

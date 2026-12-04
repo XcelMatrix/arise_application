@@ -89,16 +89,16 @@ class _InboxPageState extends State<InboxPage> {
                     controller: _search,
                     onChanged: (v) => setState(() => _query = v.trim()),
                     textInputAction: TextInputAction.search,
-                    style: const TextStyle(color: _blue, fontFamily: 'Geist'),
+                    style: TextStyle(color: AppColors.accent(context), fontFamily: 'Geist'),
                     decoration: InputDecoration(
                       isDense: true,
-                      prefixIcon: const Icon(Icons.search, color: _blue),
+                      prefixIcon: Icon(Icons.search, color: AppColors.accent(context)),
                       hintText: tr(context, 'Search inbox'),
-                      hintStyle: const TextStyle(color: _blue),
+                      hintStyle: TextStyle(color: AppColors.accent(context)),
                       suffixIcon: _query.isEmpty
                           ? null
                           : IconButton(
-                              icon: const Icon(Icons.close),
+                              icon: Icon(Icons.close, color: AppColors.accent(context)),
                               onPressed: () => setState(() {
                                 _search.clear();
                                 _query = '';
@@ -106,19 +106,19 @@ class _InboxPageState extends State<InboxPage> {
                             ),
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: _blue)),
+                          borderSide: BorderSide(color: AppColors.accent(context))),
                       enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: _blue)),
+                          borderSide: BorderSide(color: AppColors.accent(context))),
                       focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
                           borderSide:
-                              const BorderSide(color: _blue, width: 2)),
+                              BorderSide(color: AppColors.accent(context), width: 2)),
                     ),
                   ),
                 ),
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, color: _blue),
+                  icon: Icon(Icons.more_vert, color: AppColors.accent(context)),
                   onSelected: (v) {
                     final cubit = context.read<InboxCubit>();
                     if (v == 'read') cubit.markAllRead();
@@ -153,25 +153,27 @@ class _InboxPageState extends State<InboxPage> {
           if (state.items.isNotEmpty && items.isEmpty) {
             return Center(
               child: Text(tr(context, 'No matching notifications.'),
-                  style:
-                      const TextStyle(color: Colors.grey, fontFamily: 'Geist')),
+                  style: TextStyle(
+                      color: AppColors.accent(context), fontFamily: 'Geist')),
             );
           }
           if (state.items.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
                 child: Text(
                   "No notifications yet.\nNew chat messages, announcements and Console reports will show up here.",
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontFamily: 'Geist'),
+                  style: TextStyle(
+                      color: AppColors.accent(context), fontFamily: 'Geist'),
                 ),
               ),
             );
           }
           return ListView.separated(
             itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
+            separatorBuilder: (_, _) =>
+                Divider(height: 1, color: AppColors.border(context)),
             itemBuilder: (context, i) {
               final item = items[i];
               final verbatim = inboxIsVerbatim(item);
@@ -194,6 +196,7 @@ class _InboxPageState extends State<InboxPage> {
                   item.title,
                   style: TextStyle(
                     fontWeight: item.read ? FontWeight.normal : FontWeight.bold,
+                    color: AppColors.accent(context),
                     fontFamily: 'Geist',
                   ),
                 ),
@@ -201,12 +204,15 @@ class _InboxPageState extends State<InboxPage> {
                   item.body,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'Geist'),
+                  style: TextStyle(
+                      color: AppColors.accent(context), fontFamily: 'Geist'),
                 ),
                 trailing: Text(
                   format(item.time, locale: 'en_short'),
-                  style: const TextStyle(
-                      fontSize: 12, color: Colors.grey, fontFamily: 'Geist'),
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.accent(context),
+                      fontFamily: 'Geist'),
                 ),
                 onTap: () {
                   context.read<InboxCubit>().markRead(item.id);

@@ -551,6 +551,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   style: ElevatedButton.styleFrom(
                       backgroundColor: _blue,
                       foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(vertical: 14)),
                   onPressed: _busy ? null : () => _export(true),
                   icon: const Icon(Icons.picture_as_pdf),

@@ -222,7 +222,7 @@ class GuidelinesBody extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              GuidelineIcon(spec: r['icon'] as String?, size: 76),
+              GuidelineIcon(spec: r['icon'] as String?, size: 68),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
