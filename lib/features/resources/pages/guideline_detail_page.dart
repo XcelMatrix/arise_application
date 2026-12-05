@@ -263,7 +263,9 @@ class GuidelineDetailPage extends StatelessWidget {
       Widget Function(int index, {Color? color})? menu, int index) {
     final kind = r['kind'] as String? ?? 'item';
     final fil = (r['fil'] as String?) ?? '';
-    final en = pickLang((r['en'] as String?) ?? '', fil);
+    final en = kind == 'section'
+        ? pickLang((r['en'] as String?) ?? '', fil)
+        : _sentenceCase(pickLang((r['en'] as String?) ?? '', fil));
     final more = menu == null ? const SizedBox.shrink() : menu(index);
     final moreWhite =
         menu == null ? const SizedBox.shrink() : menu(index, color: Colors.white);
@@ -292,28 +294,6 @@ class GuidelineDetailPage extends StatelessWidget {
               moreWhite,
             ]),
           ),
-        );
-      case 'heading':
-        return Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 6),
-          child: Row(children: [
-            Container(
-              width: 5,
-              height: 20,
-              decoration: BoxDecoration(
-                  color: _blue, borderRadius: BorderRadius.circular(3)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text.verbatim(en,
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: _blue,
-                      fontFamily: 'Geist')),
-            ),
-            more,
-          ]),
         );
       case 'bullet':
         return Padding(
@@ -411,6 +391,16 @@ const _smallWords = {
   // Filipino
   'ng', 'sa', 'ang', 'mga', 'na', 'o', 'ay', 'para', 'ni', 'kay',
 };
+
+/// "STAY ALERT AND STAY TUNED." -> "Stay alert and stay tuned." Only text that is
+/// written entirely in capitals is changed, so it reads like the other steps.
+String _sentenceCase(String text) {
+  final t = text.trim();
+  if (t.isEmpty || t != t.toUpperCase() || t == t.toLowerCase()) return text;
+  final lower = t.toLowerCase();
+  final i = lower.indexOf(RegExp(r'[a-z]'));
+  return lower.substring(0, i) + lower[i].toUpperCase() + lower.substring(i + 1);
+}
 
 /// "BEFORE a typhoon and the storm" -> "Before a Typhoon and the Storm"
 String _titleCase(String text) {

@@ -398,7 +398,7 @@ class _EvacuationPlanPageState extends State<EvacuationPlanPage> {
               foregroundColor: Colors.white,
               onPressed: () => _edit(),
               icon: const Icon(Icons.add_business),
-              label: const Text('Add building'),
+              label: const Text('Add Building'),
             )
           : null,
       body: !buildings.loaded
@@ -409,10 +409,12 @@ class _EvacuationPlanPageState extends State<EvacuationPlanPage> {
                     padding: const EdgeInsets.all(32),
                     child: Text(
                         canEdit
-                            ? 'No buildings yet. Tap "Add building".'
+                            ? 'No buildings yet. Tap "Add Building".'
                             : 'No buildings have been added yet.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.grey)),
+                        style: TextStyle(
+                            color: AppColors.accent(context),
+                            fontFamily: 'Geist')),
                   ),
                 )
               : LayoutBuilder(

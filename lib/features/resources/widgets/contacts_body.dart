@@ -528,7 +528,7 @@ class ContactsBody extends StatelessWidget {
               foregroundColor: Colors.white,
               onPressed: () => _edit(context, cubit, rows.length),
               icon: const Icon(Icons.add),
-              label: const Text('Add contact'),
+              label: const Text('Add Contact'),
             ),
           ),
       ],

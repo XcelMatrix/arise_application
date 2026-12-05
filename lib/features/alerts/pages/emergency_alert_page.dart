@@ -20,7 +20,10 @@ class EmergencyAlertPage extends StatefulWidget {
 }
 
 class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
-  static const _red = Color(0xFF3C6E87); // the app's dark cyan
+  static const _red = Color(0xFF3C6E87); // the app's dark cyan (bars, buttons)
+
+  /// light cyan for text, icons and outlines (lighter in dark mode)
+  Color get _c => AppColors.accent(context);
   String _kind = 'Fire';
   final _details = TextEditingController(); // optional extra line
   final _english = TextEditingController(text: alertTemplates['Fire']);
@@ -51,19 +54,19 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
 
   InputDecoration _dec(String label) => InputDecoration(
         labelText: tr(context, label),
-        labelStyle: const TextStyle(color: _red, fontFamily: 'Geist'),
+        labelStyle: TextStyle(color: _c, fontFamily: 'Geist'),
         alignLabelWithHint: true,
-        border: const OutlineInputBorder(
+        border: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
-          borderSide: BorderSide(color: _red),
+          borderSide: BorderSide(color: _c),
         ),
-        enabledBorder: const OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
-          borderSide: BorderSide(color: _red),
+          borderSide: BorderSide(color: _c),
         ),
-        focusedBorder: const OutlineInputBorder(
+        focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
-          borderSide: BorderSide(color: _red, width: 2),
+          borderSide: BorderSide(color: _c, width: 2),
         ),
       );
 
@@ -75,29 +78,29 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
         color: AppColors.card(context),
-        border: Border.all(color: _red.withValues(alpha: 0.6), width: 1.5),
+        border: Border.all(color: _c.withValues(alpha: 0.6), width: 1.5),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(icon, color: _red, size: 22),
+            Icon(icon, color: _c, size: 22),
             const SizedBox(width: 8),
             Expanded(
               child: Text(title,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: _red,
+                      color: _c,
                       fontFamily: 'Geist')),
             ),
           ]),
           if (hint != null) ...[
             const SizedBox(height: 4),
             Text(hint,
-                style: const TextStyle(
-                    fontSize: 12, color: _red, fontFamily: 'Geist')),
+                style: TextStyle(
+                    fontSize: 12, color: _c, fontFamily: 'Geist')),
           ],
           const SizedBox(height: 12),
           ...children,
@@ -125,8 +128,8 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
               child: const Text('Cancel')),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Send alert',
-                  style: TextStyle(color: _red, fontWeight: FontWeight.bold))),
+              child: Text('Send alert',
+                  style: TextStyle(color: _c, fontWeight: FontWeight.bold))),
         ],
       ),
     );
@@ -164,7 +167,7 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
         backgroundColor: _red,
         iconTheme: const IconThemeData(color: Colors.white),
         title: const Text('Alert'),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -184,17 +187,17 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
               margin: const EdgeInsets.only(bottom: 20),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: _red.withValues(alpha: 0.12),
+                color: _c.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: _red),
+                border: Border.all(color: _c),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('An alert is active',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: _red,
+                          color: _c,
                           fontFamily: 'Geist')),
                   const SizedBox(height: 4),
                   Text.verbatim('${active.localKind}: ${active.localMessage}'),
@@ -232,7 +235,7 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
               key: ValueKey(_kind),
               initialValue: _kind,
               isExpanded: true,
-              style: const TextStyle(color: _red, fontFamily: 'Geist', fontSize: 16),
+              style: TextStyle(color: _c, fontFamily: 'Geist', fontSize: 16),
               decoration: _dec('Type of Emergency'),
               items: [
                 for (final t in alertKinds)
@@ -247,7 +250,7 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
             [
               TextField(
                 controller: _english,
-                style: const TextStyle(color: _red, fontFamily: 'Geist'),
+                style: TextStyle(color: _c, fontFamily: 'Geist'),
                 minLines: 3,
                 maxLines: 6,
                 maxLength: 300,
@@ -258,7 +261,7 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
               const SizedBox(height: 4),
               TextField(
                 controller: _filipino,
-                style: const TextStyle(color: _red, fontFamily: 'Geist'),
+                style: TextStyle(color: _c, fontFamily: 'Geist'),
                 minLines: 3,
                 maxLines: 6,
                 maxLength: 300,
@@ -269,10 +272,10 @@ class _EmergencyAlertPageState extends State<EmergencyAlertPage> {
             hint:
                 'People using the app in English see the English message. People using Filipino see the Filipino message; if you leave it empty they see the English one.',
           ),
-          _section(Icons.place, 'Details (optional)', [
+          _section(Icons.place, 'Details (Optional)', [
             TextField(
               controller: _details,
-              style: const TextStyle(color: _red, fontFamily: 'Geist'),
+              style: TextStyle(color: _c, fontFamily: 'Geist'),
               maxLength: 120,
               textCapitalization: TextCapitalization.sentences,
               decoration: _dec('For example the building'),

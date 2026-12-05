@@ -122,8 +122,20 @@ class AuthService {
   }
 
   // Sign out
+  /// Never waits long: if the network is slow the phone's own session is
+  /// cleared anyway, so logging out always works.
   Future<void> signOut() async {
-    await _supabaseClient.auth.signOut();
+    try {
+      await _supabaseClient.auth.signOut().timeout(const Duration(seconds: 3));
+    } catch (_) {
+      try {
+        await _supabaseClient.auth
+            .signOut(scope: SignOutScope.local)
+            .timeout(const Duration(seconds: 2));
+      } catch (_) {
+        // nothing more to do
+      }
+    }
   }
 
   // Get user email

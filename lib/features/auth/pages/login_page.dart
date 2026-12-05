@@ -261,8 +261,8 @@ class _LoginPageState extends State<LoginPage> {
 
             // email
             TextFormField(
-              style: const TextStyle(
-                  color: Color(0xFF3C6E87), fontFamily: 'Geist', fontSize: 16),
+              style: TextStyle(
+                  color: AppColors.accent(context), fontFamily: 'Geist', fontSize: 16),
               controller: _emailController,
               enabled: !_isLoading,
               autocorrect: false,
@@ -272,7 +272,7 @@ class _LoginPageState extends State<LoginPage> {
                 hintText: tr(context, "Email or Username"),
                 hintStyle: TextStyle(
                   fontSize: 16,
-                  color: Color(0x993C6E87),
+                  color: AppColors.accent(context),
                   fontFamily: 'Geist'
                 ),
                 filled: true,
@@ -289,8 +289,8 @@ class _LoginPageState extends State<LoginPage> {
 
             // password
             TextFormField(
-              style: const TextStyle(
-                  color: Color(0xFF3C6E87), fontFamily: 'Geist', fontSize: 16),
+              style: TextStyle(
+                  color: AppColors.accent(context), fontFamily: 'Geist', fontSize: 16),
               controller: _passwordController,
               enabled: !_isLoading,
               obscureText: !_isPasswordVisible,
@@ -298,7 +298,7 @@ class _LoginPageState extends State<LoginPage> {
                 hintText: tr(context, "Password"),
                 hintStyle: TextStyle(
                   fontSize: 16,
-                  color: Color(0x993C6E87),
+                  color: AppColors.accent(context),
                   fontFamily: 'Geist'
                 ),
                 filled: true,
@@ -322,7 +322,7 @@ class _LoginPageState extends State<LoginPage> {
                   icon: Icon(
                     // toggle icon based on visibility state
                     _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                    color: Color(0xFF3C6E87),
+                    color: AppColors.accent(context),
                   ),
                   onPressed: _isLoading ? null : () {
                     setState(() {

@@ -69,11 +69,12 @@ class AttendanceExport {
 
     return ExportFiles.document((ctx) => [
           ExportFiles.h1(Tr.t('Attendance summary')),
-          pw.SizedBox(height: 4),
-          pw.Text('${Tr.t('Period')}: $period'),
-          pw.Text('${Tr.t('Created')}: ${ExportFiles.dateTime(DateTime.now())}'),
-          pw.Text(
-              '${Tr.t('Reports')}: ${all.count}   ${Tr.t('Reports sent')}: ${all.sent}'),
+          ExportFiles.meta([
+            [Tr.t('Period'), period],
+            [Tr.t('Created'), ExportFiles.dateTime(DateTime.now())],
+            [Tr.t('Reports'), '${all.count}'],
+            [Tr.t('Reports sent'), '${all.sent}'],
+          ]),
           ExportFiles.h2(Tr.t('Totals')),
           ExportFiles.table([
             Tr.t('Students'), _status(AttendanceStatus.present),
@@ -82,7 +83,7 @@ class AttendanceExport {
           ], [
             ['${all.total}', '${all.present}', '${all.absent}', '${all.missing}', '${all.injured}'],
           ]),
-          ExportFiles.h2(Tr.t('By section')),
+          ExportFiles.h2(Tr.t('Section')),
           ExportFiles.table([
             Tr.t('Section'), Tr.t('Reports'), Tr.t('Students'),
             _status(AttendanceStatus.present), _status(AttendanceStatus.absent),
@@ -94,7 +95,7 @@ class AttendanceExport {
                 return [k, '${t.count}', '${t.total}', '${t.present}', '${t.absent}', '${t.missing}', '${t.injured}'];
               }(),
           ]),
-          ExportFiles.h2(Tr.t('All reports')),
+          ExportFiles.h2(Tr.t('Reports')),
           ExportFiles.table([
             Tr.t('Date'), Tr.t('Section'), Tr.t('Emergency'), Tr.t('Evacuation site'),
             _status(AttendanceStatus.present), _status(AttendanceStatus.absent),
@@ -116,13 +117,13 @@ class AttendanceExport {
                 for (final s in [AttendanceStatus.missing, AttendanceStatus.injured]) {
                   final n = r.namesFor(s);
                   if (n.isNotEmpty) {
-                    lines.add(pw.Text(
+                    lines.add(ExportFiles.line(
                         '${ExportFiles.date(r.eventTime)}  ${r.consoleLabel}  ${_status(s)}: ${n.join(', ')}'));
                   }
                 }
               }
               return lines.isEmpty
-                  ? pw.Text(Tr.t('None'))
+                  ? ExportFiles.line(Tr.t('None'))
                   : pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: lines);
@@ -173,14 +174,16 @@ class AttendanceExport {
 
     return ExportFiles.document((ctx) => [
           ExportFiles.h1(Tr.t('Drill summary')),
-          pw.SizedBox(height: 4),
-          pw.Text('${Tr.t('Period')}: $period'),
-          pw.Text('${Tr.t('Created')}: ${ExportFiles.dateTime(DateTime.now())}'),
-          pw.Text('${Tr.t('Drills')}: ${drills.length}   ${Tr.t('Complete')}: ${done.length}'),
-          if (avg != null)
-            pw.Text('${Tr.t('Average evacuation time')}: ${DrillCubit.formatDurationWords(avg)}'),
-          if (best != null)
-            pw.Text('${Tr.t('Fastest evacuation')}: ${DrillCubit.formatDurationWords(best)}'),
+          ExportFiles.meta([
+            [Tr.t('Period'), period],
+            [Tr.t('Created'), ExportFiles.dateTime(DateTime.now())],
+            [Tr.t('Drills'), '${drills.length}'],
+            [Tr.t('Complete'), '${done.length}'],
+            if (avg != null)
+              [Tr.t('Average evacuation time'), DrillCubit.formatDurationWords(avg)],
+            if (best != null)
+              [Tr.t('Fastest evacuation'), DrillCubit.formatDurationWords(best)],
+          ]),
           ExportFiles.h2(Tr.t('All drills')),
           ExportFiles.table([
             Tr.t('Drill started'), Tr.t('Emergency'), Tr.t('Status'),

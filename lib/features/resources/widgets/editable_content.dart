@@ -140,7 +140,7 @@ class GuidelinesBody extends StatelessWidget {
                   onPressed: () =>
                       editGuidelineEntry(context, count: rows.length),
                   icon: const Icon(Icons.add),
-                  label: const Text('Add guideline'),
+                  label: const Text('Add Guideline'),
                 ),
               ],
             ),

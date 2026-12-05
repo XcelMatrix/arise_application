@@ -33,7 +33,8 @@ class AppDrawer extends StatelessWidget {
   Future<void> _logout(BuildContext context) async {
     final nav = Navigator.of(context);
     nav.pop(); // close the menu
-    await AuthService().signOut();
+    // leave this screen straight away; the sign-out finishes behind it
+    AuthService().signOut();
     nav.popUntil((route) => route.isFirst);
   }
 

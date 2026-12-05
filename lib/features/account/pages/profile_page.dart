@@ -234,11 +234,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   // logout button pressed
-  void logout() async {
-    await authService.signOut();
-    if (mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    }
+  void logout() {
+    // leave this screen straight away; the sign-out finishes behind it
+    authService.signOut();
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   Future<void> _saveName() async {
@@ -743,6 +742,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 label: const Text('Delete my account',
                     style: TextStyle(color: Color(0xFFB3261E))),
               ),
+              SizedBox(
+                  height: 48 + MediaQuery.of(context).viewPadding.bottom),
             ],
           ),
         );

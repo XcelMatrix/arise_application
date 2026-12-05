@@ -48,16 +48,9 @@ class AboutPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Center(
-            child: Text(
-              "ARISE",
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-                color: _blue,
-                fontFamily: 'Geist',
-              ),
-            ),
+          Center(
+            child: Image.asset("assets/logo.png",
+                width: 200, height: 54, fit: BoxFit.contain),
           ),
           const SizedBox(height: 4),
           Center(

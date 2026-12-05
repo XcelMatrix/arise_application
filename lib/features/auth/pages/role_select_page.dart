@@ -13,21 +13,29 @@ class RoleSelectPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bg(context),
+      // starts at the very top so the logos sit exactly where they do on Login
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: AppColors.bg(context),
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         iconTheme: const IconThemeData(color: _blue),
       ),
-      body: SafeArea(
+      body: Center(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
           children: [
+            const SizedBox(height: 36),
             Center(
-              child: Image.asset("assets/icons/icon.png", width: 80, height: 80),
+              child: Image.asset("assets/icons/icon.png", width: 100, height: 100),
+            ),
+            Center(
+              child: Image.asset("assets/logo.png",
+                  width: 225, height: 60, fit: BoxFit.contain),
             ),
             const SizedBox(height: 16),
             const Text(
-              'Are you registering as a teacher or a student?',
+              'Welcome! Tell us who you are',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22,
@@ -64,17 +72,17 @@ class RoleSelectPage extends StatelessWidget {
             // directly under the student button
             SizedBox(
               height: 52,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: _blue,
-                  side: BorderSide(color: AppColors.border(context), width: 1.2),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.accent(context),
                 ),
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Already have an account? Log in',
-                  style: TextStyle(fontSize: 16, fontFamily: 'Geist'),
+                child: Text(
+                  'Already have an account?',
+                  style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.accent(context),
+                      fontFamily: 'Geist'),
                 ),
               ),
             ),
@@ -167,7 +175,7 @@ class _RoleBanner extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border(context), width: 1.5),
+            border: Border.all(color: AppColors.accent(context), width: 1.5),
             borderRadius: BorderRadius.circular(30),
           ),
           child: Container(

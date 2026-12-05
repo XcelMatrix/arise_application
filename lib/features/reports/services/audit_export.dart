@@ -24,10 +24,11 @@ class AuditExport {
     final r = rows(entries, alerts);
     return ExportFiles.document((ctx) => [
           ExportFiles.h1(Tr.t('Activity')),
-          pw.SizedBox(height: 4),
-          pw.Text('${Tr.t('Created')}: ${ExportFiles.dateTime(DateTime.now())}'),
-          pw.Text('${Tr.t('Entries')}: ${entries.length}'),
-          pw.SizedBox(height: 10),
+          ExportFiles.meta([
+            [Tr.t('Created'), ExportFiles.dateTime(DateTime.now())],
+            [Tr.t('Entries'), '${entries.length}'],
+          ]),
+          pw.SizedBox(height: 12),
           ExportFiles.table(
             [for (final c in r.first) '$c'],
             [for (final row in r.skip(1)) [for (final c in row) '$c']],
@@ -37,11 +38,11 @@ class AuditExport {
 
   static Future<void> sharePdf(
           List<AuditEntry> e, List<Map<String, dynamic>> alerts) =>
-      ExportFiles.sharePdf(ExportFiles.stem('audit_log', DateTime.now()),
+      ExportFiles.sharePdf(ExportFiles.stem('Activity_Log', DateTime.now()),
           pdf(e, alerts), 'ARISE activity log');
 
   static Future<void> shareCsv(
           List<AuditEntry> e, List<Map<String, dynamic>> alerts) =>
-      ExportFiles.shareCsv(ExportFiles.stem('audit_log', DateTime.now()),
+      ExportFiles.shareCsv(ExportFiles.stem('Activity_Log', DateTime.now()),
           rows(e, alerts), 'ARISE activity log');
 }

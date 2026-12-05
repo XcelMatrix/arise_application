@@ -145,7 +145,7 @@ class _ReportsPageState extends State<ReportsPage> {
     try {
       final now = DateTime.now();
       if (_kind == 'attendance') {
-        final stem = ExportFiles.stem('attendance_summary', now);
+        final stem = ExportFiles.stem('Attendance_Summary', now);
         final subject = 'ARISE ${Tr.t('Attendance summary')}';
         if (pdf) {
           await ExportFiles.sharePdf(
@@ -158,7 +158,7 @@ class _ReportsPageState extends State<ReportsPage> {
               stem, AttendanceExport.attendanceCsv(_reports, names: _names), subject);
         }
       } else {
-        final stem = ExportFiles.stem('drill_summary', now);
+        final stem = ExportFiles.stem('Drill_Summary', now);
         final subject = 'ARISE ${Tr.t('Drill summary')}';
         if (pdf) {
           await ExportFiles.sharePdf(

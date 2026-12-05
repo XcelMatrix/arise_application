@@ -33,7 +33,7 @@ class BackupService {
 
     final now = DateTime.now();
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/${ExportFiles.stem('backup', now)}.json');
+    final file = File('${dir.path}/${ExportFiles.stem('Backup', now)}.json');
     await file.writeAsString(jsonEncode(data), flush: true);
     await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],

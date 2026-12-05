@@ -157,8 +157,8 @@ class GuidePage extends StatelessWidget {
         ]),
       if (acc.canAccess(Feature.contactsEdit))
         _Sec(Icons.contacts, 'Editing the emergency contacts', 'Pag-edit ng mga numero ng emergency', [
-          _L('Tap Add contact to add a name, number, type, description and an optional logo. The type (Fire Station, School, Hospital or Police Station) sets the icon shown when there is no logo.',
-              'I-tap ang Add contact para magdagdag ng pangalan, numero, uri, paglalarawan at opsyonal na logo. Ang uri (Fire Station, School, Hospital o Police Station) ang magtatakda ng icon kapag walang logo.'),
+          _L('Tap Add Contact to add a name, number, type, description and an optional logo. The type (Fire Station, School, Hospital or Police Station) sets the icon shown when there is no logo.',
+              'I-tap ang Add Contact para magdagdag ng pangalan, numero, uri, paglalarawan at opsyonal na logo. Ang uri (Fire Station, School, Hospital o Police Station) ang magtatakda ng icon kapag walang logo.'),
           _L('Use the menu on a contact to edit or delete it.',
               'Gamitin ang menu ng contact para i-edit o burahin ito.'),
         ]),
@@ -176,11 +176,13 @@ class GuidePage extends StatelessWidget {
         ]),
     ];
 
+    final all = [...everyone, if (acc.rank >= 2) ...teachers];
+
     return Scaffold(
       appBar: AppBar(
         leading: const BackOrLogo(),
         backgroundColor: _blue,
-        title: const Text("How to use ARISE"),
+        title: const Text("Help"),
         titleTextStyle: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -198,14 +200,91 @@ class GuidePage extends StatelessWidget {
           children: [
             const _Intro(),
             const SizedBox(height: 16),
-            for (final s in everyone) _Section(sec: s),
-            // teacher / admin sections are never shown to students
-            if (acc.rank >= 2)
-              for (final s in teachers) _Section(sec: s),
+            // topics are grouped under headers; teacher / admin topics are never
+            // shown to students
+            for (final g in _groups) ...[
+              if (all.any((x) => g.titles.contains(x.en))) ...[
+                _GroupHeader(
+                    icon: g.icon, text: _capitalize(pickLang(g.en, g.fil))),
+                for (final s in all)
+                  if (g.titles.contains(s.en)) _Section(sec: s),
+              ],
+            ],
             const SizedBox(height: 40),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Group {
+  const _Group(this.icon, this.en, this.fil, this.titles);
+  final IconData icon;
+  final String en;
+  final String fil;
+  final Set<String> titles; // English titles of the topics in this group
+}
+
+const _groups = <_Group>[
+  _Group(Icons.explore, 'The basics', 'Ang mga pangunahing kaalaman', {
+    'Getting around',
+    'Home and announcements',
+    'Inbox and Calendar',
+    'Settings and your profile',
+  }),
+  _Group(Icons.health_and_safety, 'Safety and resources',
+      'Kaligtasan at mga resource', {
+    'Guidelines',
+    'Evacuation Plan',
+    'Emergency Contacts',
+    'When an emergency alert arrives',
+  }),
+  _Group(Icons.assignment_turned_in, 'Drills and reports',
+      'Mga drill at ulat', {
+    'Taking attendance',
+    'Console and drills',
+    'Reports and drill assessment',
+    'Sending an emergency alert',
+    'Messages',
+  }),
+  _Group(Icons.edit_note, 'Managing content',
+      'Pamamahala ng nilalaman', {
+    'Posting announcements',
+    'Editing the calendar',
+    'Editing the guidelines',
+    'Editing the evacuation plan',
+    'Editing the emergency contacts',
+  }),
+  _Group(Icons.admin_panel_settings, 'Administration',
+      'Pangangasiwa', {
+    'Approving teachers',
+    'Admin tools',
+  }),
+];
+
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.accent(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 18, 2, 12),
+      child: Row(children: [
+        Icon(icon, size: 20, color: c),
+        const SizedBox(width: 8),
+        Text.verbatim(text,
+            style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: c,
+                fontFamily: 'Geist')),
+        const SizedBox(width: 10),
+        Expanded(child: Container(height: 2, color: AppColors.border(context))),
+      ]),
     );
   }
 }
@@ -231,42 +310,9 @@ class _Intro extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text(
-          "ARISE",
-          style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF3C6E87),
-              fontFamily: 'Geist'),
-        ),
-        const SizedBox(height: 6),
-        Text.verbatim(
-          pickLang(
-              'Everything you can do in the app and how to do it. You only see the features your account can use.',
-              'Lahat ng magagawa mo sa app at kung paano ito gawin. Nakikita mo lamang ang mga feature na magagamit ng iyong account.'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-              fontSize: 14, color: Color(0xFF3C6E87), fontFamily: 'Geist'),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.touch_app, size: 16, color: AppColors.accent(context)),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text.verbatim(
-                pickLang('Tap a topic to open it. Tap it again to close it.',
-                    'I-tap ang paksa para buksan. I-tap muli para isara.'),
-                style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF3C6E87),
-                    fontFamily: 'Geist'),
-              ),
-            ),
-          ],
-        ),
+        Image.asset("assets/icons/icon.png", width: 90, height: 90),
+        Image.asset("assets/logo.png",
+            width: 200, height: 54, fit: BoxFit.contain),
       ],
     );
   }
@@ -319,7 +365,7 @@ class _SectionState extends State<_Section> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text.verbatim(
-                      pickLang(sec.en, sec.fil),
+                      _capitalize(pickLang(sec.en, sec.fil)),
                       style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -388,4 +434,28 @@ class _SectionState extends State<_Section> {
       ),
     );
   }
+}
+
+
+const _smallWords = {
+  'a', 'an', 'the', 'and', 'or', 'but', 'nor', 'of', 'in', 'on', 'at', 'to',
+  'for', 'by', 'with', 'from', 'as', 'vs',
+  // Filipino
+  'ng', 'sa', 'ang', 'mga', 'na', 'o', 'ay', 'para', 'ni', 'kay',
+};
+
+/// "When an emergency alert arrives" -> "When an Emergency Alert Arrives":
+/// the first letter of each word is a capital, except small words like "an".
+String _capitalize(String text) {
+  final words = text.trim().split(RegExp(r'\s+'));
+  for (var i = 0; i < words.length; i++) {
+    final w = words[i];
+    if (w.isEmpty) continue;
+    if (i > 0 && _smallWords.contains(w.toLowerCase())) {
+      words[i] = w.toLowerCase();
+      continue;
+    }
+    words[i] = w[0].toUpperCase() + w.substring(1);
+  }
+  return words.join(' ');
 }

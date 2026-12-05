@@ -10,6 +10,7 @@ import 'package:arise_application/translations/translated_text.dart';
 import 'package:arise_application/translations/translation.dart';
 import 'package:arise_application/features/calendar/models/calendar_event.dart';
 import 'package:arise_application/core/theme/app_colors.dart';
+import 'package:arise_application/core/widgets/form_style.dart';
 
 /// School calendar. Everyone can read it; teachers and admins can edit.
 class CalendarPage extends StatefulWidget {
@@ -105,6 +106,11 @@ class _CalendarPageState extends State<CalendarPage> {
     }
   }
 
+  static const _eventRed = Color(0xFFB3261E);
+  static const _drillOrange = Color(0xFFEF6C00);
+
+  Color _kindColor(CalendarEvent e) => e.isDrill ? _drillOrange : _eventRed;
+
   @override
   Widget build(BuildContext context) {
     LangScope.of(context); // rebuild when the language changes
@@ -145,9 +151,10 @@ class _CalendarPageState extends State<CalendarPage> {
               .where((e) =>
                   e.date.year == _month.year && e.date.month == _month.month)
               .toList();
+          final accent = AppColors.accent(context);
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
             children: [
               if (state.error != null)
                 Padding(
@@ -157,42 +164,101 @@ class _CalendarPageState extends State<CalendarPage> {
                     style: const TextStyle(color: Colors.red),
                   ),
                 ),
-              _monthHeader(context),
-              const SizedBox(height: 8),
-              _weekdayRow(context),
-              const SizedBox(height: 4),
-              _grid(context, state, todayKey),
-              const SizedBox(height: 16),
 
-              // every event this month, visible without tapping anything
-              Text(
-                'Events in ${Tr.months[_month.month - 1]} ${_month.year}',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: _blue,
-                  fontFamily: 'Geist',
+              // the month, in one bordered card
+              Container(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                decoration: BoxDecoration(
+                  color: AppColors.card(context),
+                  border:
+                      Border.all(color: AppColors.border(context), width: 1.2),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  children: [
+                    _monthHeader(context),
+                    const SizedBox(height: 6),
+                    _weekdayRow(context),
+                    const SizedBox(height: 4),
+                    _grid(context, state, todayKey),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _legend(context, _eventRed, 'Event'),
+                        const SizedBox(width: 18),
+                        _legend(context, _drillOrange, 'Scheduled drill'),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 22),
+
+              // every event this month, visible without tapping anything
+              Row(children: [
+                Icon(Icons.event_note, size: 20, color: accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text.verbatim(
+                    '${tr(context, 'Events in')} ${Tr.months[_month.month - 1]} ${_month.year}',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: accent,
+                      fontFamily: 'Geist',
+                    ),
+                  ),
+                ),
+                if (monthEvents.isNotEmpty)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.soft(context),
+                      border: Border.all(
+                          color: AppColors.border(context), width: 1.2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text.verbatim('${monthEvents.length}',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: accent,
+                            fontFamily: 'Geist')),
+                  ),
+              ]),
+              const SizedBox(height: 10),
               if (monthEvents.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('No events this month.',
-                      style: TextStyle(color: Colors.grey, fontFamily: 'Geist')),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 26),
+                  decoration: BoxDecoration(
+                    color: AppColors.soft(context),
+                    border: Border.all(
+                        color: AppColors.border(context), width: 1.2),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(children: [
+                    Icon(Icons.event_available, size: 34, color: accent),
+                    const SizedBox(height: 8),
+                    Text('No events this month.',
+                        style: TextStyle(color: accent, fontFamily: 'Geist')),
+                  ]),
                 )
               else
                 for (final e in monthEvents)
-                  _eventCard(context, e, canEdit, showDate: true),
+                  _eventCard(context, e, canEdit),
 
               if (!canEdit)
-                const Padding(
-                  padding: EdgeInsets.only(top: 20),
+                Padding(
+                  padding: const EdgeInsets.only(top: 20),
                   child: Text(
                     'Only teachers and admins can add or edit events.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: 12, color: Colors.grey, fontFamily: 'Geist'),
+                        fontSize: 12,
+                        color: AppColors.body(context),
+                        fontFamily: 'Geist'),
                   ),
                 ),
             ],
@@ -202,38 +268,62 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
+  Widget _legend(BuildContext context, Color color, String label) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+      const SizedBox(width: 6),
+      Text(label,
+          style: TextStyle(
+              fontSize: 12,
+              color: AppColors.body(context),
+              fontFamily: 'Geist')),
+    ]);
+  }
+
+  void _goToday() {
+    final now = DateTime.now();
+    setState(() {
+      _month = DateTime(now.year, now.month, 1);
+      _selected = DateTime(now.year, now.month, now.day);
+    });
+  }
+
   Widget _monthHeader(BuildContext context) {
+    final accent = AppColors.accent(context);
     return Row(
       children: [
         IconButton(
           icon: const Icon(Icons.chevron_left),
-          color: _blue,
+          color: accent,
           onPressed: () => _goMonth(-1),
         ),
         Expanded(
           child: GestureDetector(
-            onTap: () {
-              final now = DateTime.now();
-              setState(() {
-                _month = DateTime(now.year, now.month, 1);
-                _selected = DateTime(now.year, now.month, now.day);
-              });
-            },
+            onTap: _goToday,
             child: Text.verbatim(
               '${Tr.months[_month.month - 1]} ${_month.year}',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: _blue,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: accent,
                 fontFamily: 'Geist',
               ),
             ),
           ),
         ),
         IconButton(
+          tooltip: tr(context, 'Today'),
+          icon: const Icon(Icons.today),
+          color: accent,
+          onPressed: _goToday,
+        ),
+        IconButton(
           icon: const Icon(Icons.chevron_right),
-          color: _blue,
+          color: accent,
           onPressed: () => _goMonth(1),
         ),
       ],
@@ -248,10 +338,10 @@ class _CalendarPageState extends State<CalendarPage> {
             child: Center(
               child: Text.verbatim(
                 d,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey,
+                  color: AppColors.body(context),
                   fontFamily: 'Geist',
                 ),
               ),
@@ -282,7 +372,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
   Widget _cell(BuildContext context, CalendarState state, DateTime today,
       int dayNumber, int daysInMonth) {
-    const cellHeight = 78.0;
+    const cellHeight = 52.0;
     if (dayNumber < 1 || dayNumber > daysInMonth) {
       return const SizedBox(height: cellHeight);
     }
@@ -290,26 +380,25 @@ class _CalendarPageState extends State<CalendarPage> {
     final selected = _same(date, _selected);
     final isToday = _same(date, today);
     final events = state.on(date);
+    final accent = AppColors.accent(context);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => setState(() => _selected = date),
       child: Container(
         height: cellHeight,
-        margin: const EdgeInsets.all(1),
-        padding: const EdgeInsets.fromLTRB(2, 3, 2, 2),
+        margin: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-          color: events.isEmpty ? null : AppColors.card(context),
-          borderRadius: BorderRadius.circular(8),
-          border: selected
-              ? Border.all(color: _blue, width: 1.5)
-              : Border.all(color: AppColors.field(context).withValues(alpha: 0.5)),
+          color: selected ? accent.withValues(alpha: 0.16) : null,
+          borderRadius: BorderRadius.circular(12),
+          border: selected ? Border.all(color: accent, width: 1.5) : null,
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 22,
-              height: 22,
+              width: 28,
+              height: 28,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isToday ? _blue : null,
@@ -318,79 +407,94 @@ class _CalendarPageState extends State<CalendarPage> {
               child: Text.verbatim(
                 '$dayNumber',
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                  fontSize: 14,
+                  fontWeight:
+                      isToday || selected ? FontWeight.bold : FontWeight.w500,
                   color: isToday ? Colors.white : AppColors.text(context),
                   fontFamily: 'Geist',
                 ),
               ),
             ),
-            const SizedBox(height: 2),
-            for (final e in events.take(2))
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 2),
-                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                decoration: BoxDecoration(
-                  color: e.isDrill
-                      ? const Color(0xFFEF6C00)
-                      : const Color(0xFFB3261E),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text.verbatim(
-                  e.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 9,
-                    color: Colors.white,
-                    fontFamily: 'Geist',
-                  ),
-                ),
+            const SizedBox(height: 3),
+            // one dot per event (up to three), red = event, orange = drill
+            SizedBox(
+              height: 7,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final e in events.take(3))
+                    Container(
+                      width: 6,
+                      height: 6,
+                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                      decoration: BoxDecoration(
+                          color: _kindColor(e), shape: BoxShape.circle),
+                    ),
+                ],
               ),
-            if (events.length > 2)
-              Text.verbatim(
-                '+${events.length - 2}',
-                style: const TextStyle(
-                  fontSize: 9,
-                  color: Color(0xFFB3261E),
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Geist',
-                ),
-              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _eventCard(BuildContext context, CalendarEvent e, bool canEdit,
-      {bool showDate = false}) {
-    final when = <String>[
-      if (showDate) _dateText(e.date),
-      if (e.time != null) e.time!.format(context),
-    ].join('  •  ');
+  Widget _eventCard(BuildContext context, CalendarEvent e, bool canEdit) {
+    final color = _kindColor(e);
+    final accent = AppColors.accent(context);
+    final onSelectedDay = _same(e.date, _selected);
+    final weekday = Tr.weekdays[e.date.weekday % 7];
+
+    Widget chip(IconData icon, String text, Color c, {bool verbatim = true}) {
+      final style = TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: c,
+          fontFamily: 'Geist');
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: c),
+        const SizedBox(width: 4),
+        verbatim ? Text.verbatim(text, style: style) : Text(text, style: style),
+      ]);
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
       decoration: BoxDecoration(
         color: AppColors.card(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border(
-            left: BorderSide(
-                color: e.isDrill
-                    ? const Color(0xFFEF6C00)
-                    : const Color(0xFFB3261E),
-                width: 4)),
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0x1A000000), blurRadius: 6, offset: Offset(0, 3)),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+            color: onSelectedDay ? accent : AppColors.border(context),
+            width: onSelectedDay ? 2 : 1.2),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // date badge
+          Container(
+            width: 54,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(children: [
+              Text.verbatim(weekday.toUpperCase(),
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      fontFamily: 'Geist')),
+              Text.verbatim('${e.date.day}',
+                  style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      fontFamily: 'Geist')),
+            ]),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,49 +502,32 @@ class _CalendarPageState extends State<CalendarPage> {
                 Text.verbatim(
                   e.title,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.text(context),
                     fontFamily: 'Geist',
                   ),
                 ),
-                if (e.isDrill)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(children: [
-                      const Icon(Icons.directions_run,
-                          size: 14, color: Color(0xFFEF6C00)),
-                      const SizedBox(width: 4),
-                      Text('Scheduled drill',
-                          style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFFEF6C00),
-                              fontFamily: 'Geist')),
-                      Text.verbatim(' · ${tr(context, e.drillType!)}',
-                          style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFFEF6C00),
-                              fontFamily: 'Geist')),
-                    ]),
-                  ),
-                if (when.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text.verbatim(
-                      when,
-                      style: const TextStyle(
-                          fontSize: 12, color: _blue, fontFamily: 'Geist'),
-                    ),
-                  ),
+                const SizedBox(height: 4),
+                Wrap(spacing: 14, runSpacing: 4, children: [
+                  chip(Icons.calendar_today, _dateText(e.date), accent),
+                  if (e.time != null)
+                    chip(Icons.schedule, e.time!.format(context), accent),
+                  if (e.isDrill)
+                    chip(
+                        Icons.directions_run,
+                        '${tr(context, 'Scheduled drill')} · ${tr(context, e.drillType!)}',
+                        _drillOrange),
+                ]),
                 if (e.details != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.only(top: 8),
                     child: Text.verbatim(
                       e.details!,
                       style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.text(context),
+                        fontSize: 13.5,
+                        height: 1.3,
+                        color: AppColors.body(context),
                         fontFamily: 'Geist',
                       ),
                     ),
@@ -450,6 +537,7 @@ class _CalendarPageState extends State<CalendarPage> {
           ),
           if (canEdit)
             PopupMenuButton<String>(
+              icon: Icon(Icons.more_vert, color: accent),
               onSelected: (v) {
                 if (v == 'edit') _openForm(existing: e);
                 if (v == 'delete') _delete(e);
@@ -511,16 +599,8 @@ class _EventDialogState extends State<_EventDialog> {
     super.dispose();
   }
 
-  InputDecoration _dec(BuildContext context, String label) => InputDecoration(
-        labelText: tr(context, label),
-        labelStyle: const TextStyle(fontFamily: 'Geist'),
-        filled: true,
-        fillColor: AppColors.field(context),
-        border: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
-          borderSide: BorderSide.none,
-        ),
-      );
+  InputDecoration _dec(BuildContext context, String label) =>
+      formDec(context, label);
 
   Future<void> _pickDate() async {
     final d = await showDatePicker(
@@ -554,13 +634,15 @@ class _EventDialogState extends State<_EventDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.existing == null ? 'Add event' : 'Edit event'),
+      title: Text(widget.existing == null ? 'Add event' : 'Edit event',
+          style: kFormTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _title,
+              style: kFormText,
               maxLength: 120,
               textCapitalization: TextCapitalization.sentences,
               decoration: _dec(context, 'Event title').copyWith(
@@ -571,7 +653,7 @@ class _EventDialogState extends State<_EventDialog> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: const Color(0xFFEF6C00),
-              title: const Text('Scheduled drill'),
+              title: const Text('Scheduled drill', style: kFormText),
               value: _drillType != null,
               onChanged: (v) => setState(() => _drillType = v ? 'Fire' : null),
             ),
@@ -579,6 +661,7 @@ class _EventDialogState extends State<_EventDialog> {
               DropdownButtonFormField<String>(
                 key: ValueKey(_drillType),
                 initialValue: _drillType,
+                style: kFormText,
                 decoration: _dec(context, 'Type of emergency'),
                 items: [
                   for (final t in emergencyTypes)
@@ -589,6 +672,7 @@ class _EventDialogState extends State<_EventDialog> {
             const SizedBox(height: 12),
             TextField(
               controller: _details,
+              style: kFormText,
               minLines: 2,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
@@ -599,15 +683,16 @@ class _EventDialogState extends State<_EventDialog> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event, color: Color(0xFF3C6E87)),
               title: Text.verbatim(
-                  '${Tr.months[_date.month - 1]} ${_date.day}, ${_date.year}'),
+                  '${Tr.months[_date.month - 1]} ${_date.day}, ${_date.year}',
+                  style: kFormText),
               onTap: _pickDate,
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.schedule, color: Color(0xFF3C6E87)),
               title: _time == null
-                  ? const Text('Time (optional)')
-                  : Text.verbatim(_time!.format(context)),
+                  ? const Text('Time (optional)', style: kFormText)
+                  : Text.verbatim(_time!.format(context), style: kFormText),
               trailing: _time == null
                   ? null
                   : IconButton(

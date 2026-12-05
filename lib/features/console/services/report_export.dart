@@ -11,11 +11,8 @@ import 'package:arise_application/features/reports/services/export_files.dart';
 /// Drill report as a PDF or a CSV (opens in Excel / Sheets), shared through
 /// the phone's share sheet (save to Files, Drive, email, ...).
 class ReportExport {
-  static String _fileStem(DrillRecord r) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    final t = r.started;
-    return 'ARISE_drill_${t.year}${two(t.month)}${two(t.day)}_${two(t.hour)}${two(t.minute)}';
-  }
+  static String _fileStem(DrillRecord r) =>
+      ExportFiles.stem('Drill_Report', r.started);
 
   static String _csvCell(Object? v) {
     final s = '${v ?? ''}';
@@ -69,18 +66,20 @@ class ReportExport {
         x.namesFor(AttendanceStatus.injured).isEmpty);
     return ExportFiles.document((ctx) => [
           ExportFiles.h1('Drill Report'),
-          pw.SizedBox(height: 8),
-          pw.Text('Started: ${drillDate(r.started)}'),
-          pw.Text('Status: ${r.status}'),
-          if (r.type.isNotEmpty) pw.Text('Emergency: ${r.type}'),
-          if (r.duration != null)
-            pw.Text(
-                'Evacuation time: ${DrillCubit.formatDurationWords(r.duration!)}'),
-          pw.Text(
-              'Reports sent: ${r.reports.where((x) => x.submitted).length} of ${r.reports.length}'),
+          ExportFiles.meta([
+            ['Started', drillDate(r.started)],
+            ['Status', r.status],
+            if (r.type.isNotEmpty) ['Emergency', r.type],
+            if (r.duration != null)
+              ['Evacuation time', DrillCubit.formatDurationWords(r.duration!)],
+            [
+              'Reports sent',
+              '${r.reports.where((x) => x.submitted).length} of ${r.reports.length}'
+            ],
+          ]),
           ExportFiles.h2('Totals'),
           ExportFiles.table(['Status', 'Students'], totals),
-          ExportFiles.h2('Sections'),
+          ExportFiles.h2('Section'),
           ExportFiles.table(
             ['Section', 'Site', 'Present', 'Absent', 'Missing', 'Injured', 'Sent'],
             [
@@ -92,15 +91,12 @@ class ReportExport {
             ],
           ),
           ExportFiles.h2('Missing and injured students'),
-          if (noNames) pw.Text('None'),
+          if (noNames) ExportFiles.line('None'),
           for (final x in r.reports)
             for (final s in [AttendanceStatus.missing, AttendanceStatus.injured])
               if (x.namesFor(s).isNotEmpty)
-                pw.Padding(
-                  padding: const pw.EdgeInsets.only(bottom: 2),
-                  child: pw.Text(
-                      '${x.consoleLabel}  ${s.label}: ${x.namesFor(s).join(', ')}'),
-                ),
+                ExportFiles.line(
+                    '${x.consoleLabel}  ${s.label}: ${x.namesFor(s).join(', ')}'),
         ]);
   }
 
@@ -112,11 +108,8 @@ class ReportExport {
   }
 
   static Future<void> sharePdf(DrillRecord r) async {
-    final bytes = await (await pdf(r)).save();
-    final f = await _write('${_fileStem(r)}.pdf', bytes);
-    await SharePlus.instance.share(ShareParams(
-        files: [XFile(f.path, mimeType: 'application/pdf')],
-        subject: 'ARISE drill report'));
+    await ExportFiles.sharePdf(
+        _fileStem(r), await pdf(r), 'ARISE drill report');
   }
 
   static Future<void> shareCsv(DrillRecord r) async {

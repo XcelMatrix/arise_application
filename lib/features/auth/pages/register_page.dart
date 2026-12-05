@@ -78,21 +78,14 @@ class _RegisterPageState extends State<RegisterPage> {
 
       // no session yet = the project asks for the email to be verified first
       final needsVerify = res.session == null;
-      if (needsVerify || widget.isTeacher) {
+      if (needsVerify) {
         await showDialog<void>(
           context: context,
           barrierDismissible: false,
           builder: (ctx) => AlertDialog(
-            title: Text(needsVerify ? 'Verify your email' : 'Request sent'),
-            content: Text(
-              [
-                if (needsVerify)
-                  'We sent a verification link to your email. Open it, then log in.',
-                if (widget.isTeacher)
-                  'Your teacher account has to be approved before you can use it. '
-                      'Sign in again once you have been approved.',
-              ].join('\n\n'),
-            ),
+            title: const Text('Verify your email'),
+            content: const Text(
+                'We sent a verification link to your email. Open it, then log in.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -162,8 +155,10 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bg(context),
+      // the form starts at the very top, so the logos sit exactly where they do on Login
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: AppColors.bg(context),
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF3C6E87)),
@@ -216,31 +211,10 @@ class _RegisterPageState extends State<RegisterPage> {
 
             const SizedBox(height: 32),
 
-            if (widget.isTeacher) ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.soft(context),
-                  border: Border.all(color: AppColors.border(context), width: 1.2),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  'Teacher accounts need approval before they can be used. '
-                  'You can sign in once you have been approved.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF3C6E87),
-                    fontFamily: 'Geist',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-
             //username
             TextFormField(
-              style: const TextStyle(
-                  color: Color(0xFF3C6E87), fontFamily: 'Geist', fontSize: 16),
+              style: TextStyle(
+                  color: AppColors.accent(context), fontFamily: 'Geist', fontSize: 16),
               controller: _usernameController,
               enabled: !_isLoading,
               decoration: InputDecoration(
@@ -248,7 +222,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 counterText: '',
                 hintStyle: TextStyle(
                   fontSize: 16,
-                  color: Color(0x993C6E87),
+                  color: AppColors.accent(context),
                   fontFamily: 'Geist'
                 ),
                 filled: true,
@@ -284,15 +258,15 @@ class _RegisterPageState extends State<RegisterPage> {
 
             //email
             TextFormField(
-              style: const TextStyle(
-                  color: Color(0xFF3C6E87), fontFamily: 'Geist', fontSize: 16),
+              style: TextStyle(
+                  color: AppColors.accent(context), fontFamily: 'Geist', fontSize: 16),
               controller: _emailController,
               enabled: !_isLoading,
               decoration: InputDecoration(
                 hintText: tr(context, "Email Address"),
                 hintStyle: TextStyle(
                   fontSize: 16,
-                  color: Color(0x993C6E87),
+                  color: AppColors.accent(context),
                   fontFamily: 'Geist'
                 ),
                 filled: true,
@@ -322,8 +296,8 @@ class _RegisterPageState extends State<RegisterPage> {
 
             //password
             TextFormField(
-              style: const TextStyle(
-                  color: Color(0xFF3C6E87), fontFamily: 'Geist', fontSize: 16),
+              style: TextStyle(
+                  color: AppColors.accent(context), fontFamily: 'Geist', fontSize: 16),
               controller: _passwordController,
               enabled: !_isLoading,
               obscureText: !_isPasswordVisible,
@@ -332,7 +306,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 counterText: '',
                 hintStyle: TextStyle(
                   fontSize: 16,
-                  color: Color(0x993C6E87),
+                  color: AppColors.accent(context),
                   fontFamily: 'Geist'
                 ),
                 filled: true,
@@ -356,7 +330,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   icon: Icon(
                     // toggle icon based on visibility state
                     _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                    color: Color(0xFF3C6E87),
+                    color: AppColors.accent(context),
                   ),
                   onPressed: _isLoading ? null : () {
                     setState(() {
@@ -377,8 +351,8 @@ class _RegisterPageState extends State<RegisterPage> {
 
             //confirm password
             TextFormField(
-              style: const TextStyle(
-                  color: Color(0xFF3C6E87), fontFamily: 'Geist', fontSize: 16),
+              style: TextStyle(
+                  color: AppColors.accent(context), fontFamily: 'Geist', fontSize: 16),
               controller: _confirmPasswordController,
               enabled: !_isLoading,
               obscureText: !_isPasswordVisible,
@@ -386,7 +360,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 hintText: tr(context, "Confirm Password"),
                 hintStyle: TextStyle(
                   fontSize: 16,
-                  color: Color(0x993C6E87),
+                  color: AppColors.accent(context),
                   fontFamily: 'Geist'
                 ),
                 filled: true,
@@ -410,7 +384,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   icon: Icon(
                     // toggle icon based on visibility state
                     _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                    color: Color(0xFF3C6E87),
+                    color: AppColors.accent(context),
                   ),
                   onPressed: _isLoading ? null : () {
                     setState(() {
